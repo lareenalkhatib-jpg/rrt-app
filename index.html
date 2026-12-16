@@ -94,6 +94,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .calc .row label{font-weight:600}
 .sel{height:48px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-size:16px;font-weight:600;padding:0 14px;max-width:100%}
 .calc input{width:110px;height:48px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-size:20px;font-weight:800;text-align:center}
+.ubox{height:48px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--bg);border:2px solid var(--line);font-weight:800;font-size:17px}
 .calc .unit{color:var(--mute);font-size:15px}
 .res{margin-top:10px;font-size:clamp(30px,8vw,40px);font-weight:800;line-height:1.1;color:var(--teal)}
 .res span{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-top:4px}
@@ -152,7 +153,7 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v10.apk">Download the RRT Android app</a>.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v11.apk">Download the RRT Android app</a>.</p>
     <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
@@ -207,7 +208,7 @@ const K={
  8:{inf:{conc:[{l:"200 mg in 50 ml D5W (total 50 ml) = 4 mg/ml",c:4}],units:[{u:"mcg/kg/min",lo:2,hi:20,note:"Adult bradycardia (AHA): 5–20 mcg/kg/min"}]}},
  14:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min"}]}},
  13:{inf:{conc:[{l:"50 mg (10 ml vial) + 40 ml NS/D5W = 50 ml total = 1 mg/ml",c:1,chk:"Assumes 50 ml total (vial 10 ml + 40 ml). Please confirm."}],units:[{u:"mcg/min",lo:5,hi:300,max:400,note:"Sheet maximum 400 mcg/min"}]}},
- 17:{inf:{conc:[{l:"Neat (undiluted), 10 mg/ml",c:10}],units:[{u:"mg/hr",lo:1,hi:200},{u:"mg/kg/hr"},{u:"mcg/kg/min"}]}},
+ 17:{inf:{conc:[{l:"Vial 200 mg in 20 ml = 10 mg/ml (given neat)",c:10}],units:[{u:"mg/hr",lo:1,hi:200}]}},
  11:{inf:{conc:[{l:"80 mg in 40 ml NS = 2 mg/ml",c:2},{l:"1 mg/ml",c:1}],units:[{u:"mg/hr"},{u:"mg/min",max:4,note:"Sheet maximum rate 4 mg/min"}]}},
  15:{inf:{base:"mEq",conc:[{l:"20 mEq in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
  12:{inf:{conc:[1,2,3,4].map(g=>({l:`${g} g in 100 ml NS = ${g*10} mg/ml`,c:g*10})),units:[{u:"g/hr",note:"1 g in 30 minutes = 2 g/hr · asymptomatic hypomagnesemia 1 g/hr"},{u:"mg/min",max:150,note:"Sheet maximum 150 mg/min"}]}},
@@ -264,7 +265,7 @@ function calcBlock(d){
   <p style="margin:0 0 10px">Type the ordered rate and get the pump rate in mL/hr.</p>
   ${f.conc.length>1?`<div class="row" style="margin-bottom:10px"><label for="cc">Bag</label><select id="cc" class="sel">${opts(f.conc,s.ci,x=>x.l)}</select></div>`:`<p class="cnote" style="margin:0 0 10px">Bag: ${esc(f.conc[0].l)}</p>`}
   ${f.conc[s.ci].chk?`<p class="out" style="color:var(--warnink);margin:0 0 10px">${esc(f.conc[s.ci].chk)}</p>`:""}
-  <div class="row"><label for="cd">Ordered</label><input id="cd" type="number" inputmode="decimal" min="0" step="any" value="${esc(s.v)}" placeholder="${u.lo!=null?u.lo:""}"><select id="cu" class="sel" aria-label="Unit">${opts(f.units,s.ui,x=>x.u)}</select></div>
+  <div class="row"><label for="cd">Ordered</label><input id="cd" type="number" inputmode="decimal" min="0" step="any" value="${esc(s.v)}" placeholder="${u.lo!=null?u.lo:""}">${f.units.length>1?`<select id="cu" class="sel" aria-label="Unit">${opts(f.units,s.ui,x=>x.u)}</select>`:`<span class="ubox">${esc(u.u)}</span>`}</div>
   <div class="res" id="cr"></div><div class="out" id="co" hidden></div>
   ${u.note?`<p class="cnote" style="margin-top:6px">${esc(u.note)}</p>`:""}
   <div class="rng" id="crg"></div>
@@ -280,7 +281,7 @@ function wireCalc(d){
   if(!k.inf)return;
   const f=k.inf,s=sel[d.n],cc=dlg.querySelector('#cc'),cu=dlg.querySelector('#cu'),crg=dlg.querySelector('#crg');
   if(cc)cc.addEventListener('change',()=>{s.ci=+cc.value;open(d.n,cur.i,true)});
-  cu.addEventListener('change',()=>{s.ui=+cu.value;s.v="";open(d.n,cur.i,true)});
+  if(cu)cu.addEventListener('change',()=>{s.ui=+cu.value;s.v="";open(d.n,cur.i,true)});
   const go=()=>{
     const u=f.units[s.ui],c=f.conc[s.ci].c,p=pu(u.u),v=parseFloat(cd.value);s.v=cd.value;
     crg.innerHTML=u.lo!=null&&(!p.kg||W)?`<div><span>Sheet range ${u.lo}–${u.hi} ${esc(u.u)}</span><b>${r1(mlhrU(u.lo,u.u,c))}–${r1(mlhrU(u.hi,u.u,c))} mL/hr</b></div>`:"";
