@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RRT medications</title>
-<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications on non-cardiac-arrest calls. Enter the patient's weight, pick a big category tile, and open a drug card showing preparation, dosage, infusion rate, IV push and special considerations, with weight-based doses and mL/hr worked out. Clean clinical look with a red header, like a pocket drug card or infusion calculator.">
+<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications on non-cardiac-arrest calls. Enter the patient's weight, pick a big category tile, and open a drug card showing preparation, dosage, infusion rate, IV push and special considerations, with an infusion calculator that turns an ordered rate into mL/hr. Clean clinical look with a red header, like a pocket drug card or infusion calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -89,6 +89,7 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .calc h3{margin:0 0 10px;font-size:17px;color:var(--teal)}
 .calc .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .calc .row label{font-weight:600}
+.sel{height:48px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-size:16px;font-weight:600;padding:0 14px;max-width:100%}
 .calc input{width:110px;height:48px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);font-size:20px;font-weight:800;text-align:center}
 .calc .unit{color:var(--mute);font-size:15px}
 .res{margin-top:10px;font-size:clamp(30px,8vw,40px);font-weight:800;line-height:1.1;color:var(--teal)}
@@ -147,8 +148,8 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v6.apk">Download the RRT Android app</a>.</p>
-    <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Weight-based doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v7.apk">Download the RRT Android app</a>.</p>
+    <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
 <dialog id="dlg" aria-labelledby="dn"></dialog>
@@ -181,40 +182,55 @@ const D=[
 {n:20,name:"Suxamethonium",st:"50 mg/ml",t:["airway"],key:"0.3–1 mg/kg · rapid push",rows:[{prep:"Undiluted",dose:"0.3–1 mg/kg over 30 seconds",inf:"NA",push:"Rapid IV push",sp:"Compatible D5W/NS"}]}
 ];
 const AL={adrenaline:"epinephrine",noradrenaline:"norepinephrine levophed",suxamethonium:"succinylcholine sux",amiodarone:"amio cordarone","sodium bicarbonate 8.4%":"bicarb nahco3","potassium chloride":"kcl","magnesium sulphate":"mgso4 magnesium sulfate","nitroglycerin":"gtn ntg","furosemide":"lasix","rocuronium bromide":"roc","calcium gluconate":"ca"};
-// Weight-based calculations. Doses and dilutions come from the sheet; the app only does the arithmetic.
-const K={
- 2:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W (total 50 ml): 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml",fixed:{label:"Bradycardia (AHA), not weight-based",lo:2,hi:10}},
- 8:{kind:"inf",conc:4000,lo:2,hi:20,step:0.5,cw:"200 mg in 50 ml D5W (total 50 ml): 200 mg ÷ 50 ml = 4 mg/ml = 4000 mcg/ml",alt:{label:"Adult bradycardia (AHA)",lo:5,hi:20}},
- 14:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W (total 50 ml): 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml"},
- 18:{kind:"bolus",conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 10 mg/ml"},
- 20:{kind:"bolus",conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}
-};
 const CATS=[
  {k:"arrhythmia",l:"Arrhythmia",i:'<path d="M2 24h9l4-10 6 20 5-14 3 4h15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'},
  {k:"pressor",l:"Infusions & pressors",i:'<rect x="13" y="3" width="18" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M17 13h10M22 27v6M22 37v4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="35" r="1.5" fill="currentColor"/>'},
  {k:"airway",l:"Intubation",i:'<path d="M22 4v14M22 18c-4 0-6 4-9 10-2 5-6 9-9 7M22 18c4 0 6 4 9 10 2 5 6 9 9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'},
  {k:"electrolyte",l:"Electrolytes & glucose",i:'<path d="M22 4C15 14 10 20 10 27a12 12 0 0 0 24 0c0-7-5-13-12-23z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>'},
- {k:"weight",l:"Weight-based doses",w:1,i:'<path d="M8 14h28l4 26H4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="22" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M22 30l5-7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
+ {k:"weight",l:"Dose & mL/hr calculator",w:1,i:'<path d="M8 14h28l4 26H4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="22" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M22 30l5-7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
  {k:"other",l:"Other",i:'<circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M22 14v16M14 22h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'}
 ];
-const TL={arrhythmia:"Arrhythmia",pressor:"Infusions & pressors",airway:"Intubation",electrolyte:"Electrolytes & glucose",other:"Other",weight:"Weight-based doses",all:"All medications"};
+const TL={arrhythmia:"Arrhythmia",pressor:"Infusions & pressors",airway:"Intubation",electrolyte:"Electrolytes & glucose",other:"Other",weight:"Dose & mL/hr calculator",all:"All medications"};
 const F=[["prep","Preparation"],["dose","Dosage"],["inf","Infusion rate"],["push","IV push"],["sp","Special consideration"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const q=$('q'),list=$('list'),count=$('count'),dlg=$('dlg'),clr=$('clr'),wt=$('wt'),wclr=$('wclr'),home=$('home'),lv=$('lv'),lt=$('lt'),tiles=$('tiles');
 const inCat=(d,k)=>k==="all"||(k==="weight"?!!K[d.n]:d.t.includes(k));
+// Calculators. Concentrations, doses and limits come from the sheet; the app only does the arithmetic.
+// inf.conc: c = amount per ml in the base unit (mg, or mEq). units: rate units the user can type, with sheet ranges.
+const K={
+ 2:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min",lo:2,hi:10,note:"Bradycardia (AHA): 2–10 mcg/min"}]}},
+ 8:{inf:{conc:[{l:"200 mg in 50 ml D5W (total 50 ml) = 4 mg/ml",c:4}],units:[{u:"mcg/kg/min",lo:2,hi:20,note:"Adult bradycardia (AHA): 5–20 mcg/kg/min"}]}},
+ 14:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min"}]}},
+ 13:{inf:{conc:[{l:"50 mg (10 ml vial) + 40 ml NS/D5W = 50 ml total = 1 mg/ml",c:1,chk:"Assumes 50 ml total (vial 10 ml + 40 ml). Please confirm."}],units:[{u:"mcg/min",lo:5,hi:300,max:400,note:"Sheet maximum 400 mcg/min"}]}},
+ 17:{inf:{conc:[{l:"Neat (undiluted), 10 mg/ml",c:10}],units:[{u:"mg/hr",lo:1,hi:200},{u:"mg/kg/hr"},{u:"mcg/kg/min"}]}},
+ 11:{inf:{conc:[{l:"80 mg in 40 ml NS = 2 mg/ml",c:2},{l:"1 mg/ml",c:1}],units:[{u:"mg/hr"},{u:"mg/min",max:4,note:"Sheet maximum rate 4 mg/min"}]}},
+ 15:{inf:{base:"mEq",conc:[{l:"20 mEq in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
+ 12:{inf:{conc:[1,2,3,4].map(g=>({l:`${g} g in 100 ml NS = ${g*10} mg/ml`,c:g*10})),units:[{u:"g/hr",note:"1 g in 30 minutes = 2 g/hr · asymptomatic hypomagnesemia 1 g/hr"},{u:"mg/min",max:150,note:"Sheet maximum 150 mg/min"}]}},
+ 3:{fixed:{t:"VT with pulse, initial infusion",l:"150 mg in 50 ml D5W over 10 minutes",w:"50 ml ÷ 10 min × 60 = 300 mL/hr",r:"300 mL/hr"},miss:"Maintenance 1 mg/min: the sheet doesn't give the maintenance bag strength, so this can't be worked out yet."},
+ 18:{bolus:{conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 10 mg/ml"}},
+ 20:{bolus:{conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}}
+};
+const MU={mcg:0.001,mg:1,g:1000,mEq:1};
+const pu=u=>{const p=u.split('/');return{m:p[0],kg:p.includes('kg'),t:p[p.length-1]}};
+// amount per hour in base unit, then ÷ concentration
+const perHr=(v,u)=>{const p=pu(u);return v*MU[p.m]*(p.kg?W:1)*(p.t==="min"?60:1)};
+const mlhrU=(v,u,c)=>perHr(v,u)/c;
 // rounding: keep enough precision to be useful at the bedside
 const r1=x=>{const v=x>=10?Math.round(x*10)/10:x>=1?Math.round(x*100)/100:Math.round(x*1000)/1000;return String(v)};
-const mlhr=(dose,w,c)=>dose*w*60/c;
-let W=0,view="home",cat="all",cur=null;
+let W=0,view="home",cat="all",cur=null,sel={};
 try{const v=parseFloat(sessionStorage.getItem('rrt-wt'));if(v>0&&v<=300){W=v;wt.value=v}}catch(e){}
 function summary(d){
-  const c=K[d.n];if(!c||!W)return"";
-  if(c.kind==="inf")return `${W} kg: ${r1(mlhr(c.lo,W,c.conc))}–${r1(mlhr(c.hi,W,c.conc))} mL/hr`;
-  return `${W} kg: ${r1(c.lo*W)}–${r1(c.hi*W)} mg = ${r1(c.lo*W/c.conc)}–${r1(c.hi*W/c.conc)} ml`;
+  const k=K[d.n];if(!k)return"";
+  if(k.bolus){if(!W)return"";const c=k.bolus;return `${W} kg: ${r1(c.lo*W)}–${r1(c.hi*W)} mg = ${r1(c.lo*W/c.conc)}–${r1(c.hi*W/c.conc)} ml`}
+  if(k.inf){const u=k.inf.units.find(x=>x.lo!=null&&(W||!pu(x.u).kg));const c=k.inf.conc[0].c;
+    if(u)return `${pu(u.u).kg?W+" kg: ":""}${u.lo}–${u.hi} ${u.u} = ${r1(mlhrU(u.lo,u.u,c))}–${r1(mlhrU(u.hi,u.u,c))} mL/hr`;
+    return "mL/hr calculator"}
+  if(k.fixed)return "Loading: "+k.fixed.r;
+  return "";
 }
 function renderTiles(){
-  tiles.innerHTML=CATS.map(c=>{const n=D.filter(d=>inCat(d,c.k)).length;return `<button class="tile${c.w?" w"+(W?" on":""):""}" data-k="${c.k}" type="button"><svg viewBox="0 0 44 44" aria-hidden="true">${c.i}</svg><span><b>${c.l}</b><small>${c.w&&W?`Calculated for ${W} kg`:c.w?"Enter weight above":n+" medications"}</small></span></button>`}).join('');
+  tiles.innerHTML=CATS.map(c=>{const n=D.filter(d=>inCat(d,c.k)).length;return `<button class="tile${c.w?" w"+(W?" on":""):""}" data-k="${c.k}" type="button"><svg viewBox="0 0 44 44" aria-hidden="true">${c.i}</svg><span><b>${c.l}</b><small>${c.w?(W?`${n} drugs · ${W} kg`:`${n} drugs`):n+" medications"}</small></span></button>`}).join('');
 }
 const hay=d=>(d.name+" "+d.st+" "+(AL[d.name.toLowerCase()]||"")+" "+d.rows.map(r=>Object.values(r).join(" ")).join(" ")).toLowerCase();
 function show(v){view=v;home.hidden=v!=="home";lv.hidden=v!=="list";}
@@ -223,35 +239,55 @@ function renderList(){
   clr.style.display=s?"block":"none";
   const r=D.filter(d=>s?s.split(/\s+/).every(w=>hay(d).includes(w)):inCat(d,cat));
   lt.textContent=s?"Search results":TL[cat];
-  count.textContent=`${r.length} medication${r.length===1?"":"s"}`+(!s&&cat==="weight"&&!W?" · enter the patient's weight at the top":"");
+  count.textContent=`${r.length} medication${r.length===1?"":"s"}`+(!s&&cat==="weight"&&!W?" · enter weight at the top for per-kg doses":"");
   list.innerHTML=r.length?r.map(d=>{const w=summary(d);return `<li><button class="drug" data-n="${d.n}" type="button"><span class="num">${d.n}</span><span><span class="nm">${esc(d.name)}</span> <span class="st">${esc(d.st)}</span><div class="key">${esc(d.key)}</div>${w?`<span class="wk">${esc(w)}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join(''):`<li class="empty">No medication matches “${esc(s)}”.</li>`;
 }
 function render(){renderTiles();if(view==="list")renderList();if(dlg.open&&cur)open(cur.n,cur.i,true)}
 function calcBlock(d){
-  const c=K[d.n];if(!c)return"";
-  if(!W)return `<div class="ask">Enter the patient's weight at the top to calculate this drug's dose${c.kind==="inf"?" and mL/hr":""} automatically.</div>`;
-  const u=c.kind==="inf"?"mcg/kg/min":"mg/kg";
-  const rows=[[`Lowest dose (${c.lo} ${u})`,c.lo],[`Highest dose (${c.hi} ${u})`,c.hi]];
-  const line=v=>c.kind==="inf"?`${r1(mlhr(v,W,c.conc))} mL/hr`:`${r1(v*W)} mg = ${r1(v*W/c.conc)} ml`;
-  let extra="";
-  if(c.alt)extra+=`<div><span>${esc(c.alt.label)} ${c.alt.lo}–${c.alt.hi} ${u}</span><b>${r1(mlhr(c.alt.lo,W,c.conc))}–${r1(mlhr(c.alt.hi,W,c.conc))} mL/hr</b></div>`;
-  if(c.fixed)extra+=`<div><span>${esc(c.fixed.label)}: ${c.fixed.lo}–${c.fixed.hi} mcg/min</span><b>${r1(c.fixed.lo*60/c.conc)}–${r1(c.fixed.hi*60/c.conc)} mL/hr</b></div>`;
-  const formula=c.kind==="inf"?`mL/hr = dose (mcg/kg/min) × weight (kg) × 60 ÷ concentration (mcg/ml)`:`dose (mg) = dose (mg/kg) × weight (kg); volume (ml) = dose (mg) ÷ concentration (mg/ml)`;
-  return `<section class="calc" aria-label="Weight-based calculation"><h3>Calculated for ${W} kg</h3>
-  <div class="row"><label for="cd">Dose</label><input id="cd" type="number" inputmode="decimal" step="${c.step}" min="0" value="${c.lo}"><span class="unit">${u}</span></div>
+  const k=K[d.n];if(!k)return"";
+  if(k.fixed)return `<section class="calc"><h3>${esc(k.fixed.t)}</h3><div class="res">${esc(k.fixed.r)}<span>${esc(k.fixed.l)}</span></div><div class="rng"><div><span>Worked out</span><b>${esc(k.fixed.w)}</b></div></div>${k.miss?`<p class="out" style="color:var(--warnink)">${esc(k.miss)}</p>`:""}</section>`;
+  if(k.bolus){const c=k.bolus;
+    if(!W)return `<div class="ask">Enter the patient's weight at the top to calculate this drug's dose automatically.</div>`;
+    return `<section class="calc"><h3>Dose for ${W} kg</h3>
+    <div class="row"><label for="cd">Dose</label><input id="cd" type="number" inputmode="decimal" step="${c.step}" min="0" value="${c.lo}"><span class="unit">mg/kg</span></div>
+    <div class="res" id="cr"></div><div class="out" id="co" hidden></div>
+    <div class="rng"><div><span>Lowest (${c.lo} mg/kg)</span><b>${r1(c.lo*W)} mg = ${r1(c.lo*W/c.conc)} ml</b></div><div><span>Highest (${c.hi} mg/kg)</span><b>${r1(c.hi*W)} mg = ${r1(c.hi*W/c.conc)} ml</b></div></div>
+    <details><summary>How this is worked out</summary><p>Concentration: ${esc(c.cw)}.</p><p>dose (mg) = mg/kg × weight; volume (ml) = mg ÷ ${c.conc}</p><p id="cw"></p></details>
+    <p class="cnote">Worked out by the app from the sheet's dose range. Double-check before giving.</p></section>`}
+  const f=k.inf,s=sel[d.n]||(sel[d.n]={ci:0,ui:0,v:""}),u=f.units[s.ui];
+  const opts=(a,i,lab)=>a.map((x,j)=>`<option value="${j}"${j===i?" selected":""}>${esc(lab(x))}</option>`).join('');
+  return `<section class="calc"><h3>Infusion calculator</h3>
+  <p style="margin:0 0 10px">Type the ordered rate and get the pump rate in mL/hr.</p>
+  ${f.conc.length>1?`<div class="row" style="margin-bottom:10px"><label for="cc">Bag</label><select id="cc" class="sel">${opts(f.conc,s.ci,x=>x.l)}</select></div>`:`<p class="cnote" style="margin:0 0 10px">Bag: ${esc(f.conc[0].l)}</p>`}
+  ${f.conc[s.ci].chk?`<p class="out" style="color:var(--warnink);margin:0 0 10px">${esc(f.conc[s.ci].chk)}</p>`:""}
+  <div class="row"><label for="cd">Ordered</label><input id="cd" type="number" inputmode="decimal" min="0" step="any" value="${esc(s.v)}" placeholder="${u.lo!=null?u.lo:""}"><select id="cu" class="sel" aria-label="Unit">${opts(f.units,s.ui,x=>x.u)}</select></div>
   <div class="res" id="cr"></div><div class="out" id="co" hidden></div>
-  <div class="rng">${rows.map(([l,v])=>`<div><span>${l}</span><b>${line(v)}</b></div>`).join('')}${extra}</div>
-  ${c.note?`<p class="out" style="color:var(--warnink)">${esc(c.note)}</p>`:""}<details><summary>How this is worked out</summary><p>Concentration: ${esc(c.cw)}.</p><p>${formula}</p><p id="cw"></p></details>
-  <p class="cnote">Worked out by the app from the sheet's dose range and dilution. Double-check before giving.</p></section>`;
+  ${u.note?`<p class="cnote" style="margin-top:6px">${esc(u.note)}</p>`:""}
+  <div class="rng" id="crg"></div>
+  <details><summary>How this is worked out</summary><p>Bag strength: ${esc(f.conc[s.ci].l)}.</p><p>mL/hr = ordered rate${pu(u.u).kg?" × weight (kg)":""}${pu(u.u).t==="min"?" × 60":""} ÷ bag strength, with units converted to ${f.base||"mg"}.</p><p id="cw"></p></details>
+  <p class="cnote">Worked out by the app from the sheet's dilution. Double-check the pump before starting.</p></section>`;
 }
 function wireCalc(d){
-  const c=K[d.n],cd=dlg.querySelector('#cd');if(!c||!cd)return;
-  const go=()=>{const v=parseFloat(cd.value),cr=dlg.querySelector('#cr'),co=dlg.querySelector('#co'),cw=dlg.querySelector('#cw');
+  const k=K[d.n],cd=dlg.querySelector('#cd');if(!k||!cd)return;
+  const cr=dlg.querySelector('#cr'),co=dlg.querySelector('#co'),cw=dlg.querySelector('#cw');
+  if(k.bolus){const c=k.bolus;const go=()=>{const v=parseFloat(cd.value);if(!(v>0)){cr.innerHTML="";cw.textContent="";co.hidden=true;return}
+    const mg=v*W;cr.innerHTML=`${r1(mg)} mg<span>= ${r1(mg/c.conc)} ml of the ${c.conc} mg/ml vial</span>`;cw.textContent=`${v} × ${W} = ${r1(mg)} mg; ${r1(mg)} ÷ ${c.conc} = ${r1(mg/c.conc)} ml`;
+    co.hidden=v>=c.lo&&v<=c.hi;co.textContent=`Outside the sheet's range of ${c.lo}–${c.hi} mg/kg`};cd.addEventListener('input',go);go();return}
+  if(!k.inf)return;
+  const f=k.inf,s=sel[d.n],cc=dlg.querySelector('#cc'),cu=dlg.querySelector('#cu'),crg=dlg.querySelector('#crg');
+  if(cc)cc.addEventListener('change',()=>{s.ci=+cc.value;open(d.n,cur.i,true)});
+  cu.addEventListener('change',()=>{s.ui=+cu.value;s.v="";open(d.n,cur.i,true)});
+  const go=()=>{
+    const u=f.units[s.ui],c=f.conc[s.ci].c,p=pu(u.u),v=parseFloat(cd.value);s.v=cd.value;
+    crg.innerHTML=u.lo!=null&&(!p.kg||W)?`<div><span>Sheet range ${u.lo}–${u.hi} ${esc(u.u)}</span><b>${r1(mlhrU(u.lo,u.u,c))}–${r1(mlhrU(u.hi,u.u,c))} mL/hr</b></div>`:"";
+    if(p.kg&&!W){cr.innerHTML=`<span style="color:var(--teal)">Enter the patient's weight at the top to use ${esc(u.u)}.</span>`;cw.textContent="";co.hidden=true;return}
     if(!(v>0)){cr.innerHTML="";cw.textContent="";co.hidden=true;return}
-    if(c.kind==="inf"){const m=mlhr(v,W,c.conc);cr.innerHTML=`${r1(m)} mL/hr<span>= ${r1(v*W)} mcg/min</span>`;cw.textContent=`${v} × ${W} × 60 ÷ ${c.conc} = ${r1(m)} mL/hr`}
-    else{const mg=v*W;cr.innerHTML=`${r1(mg)} mg<span>= ${r1(mg/c.conc)} ml of the ${c.conc} mg/ml vial</span>`;cw.textContent=`${v} × ${W} = ${r1(mg)} mg; ${r1(mg)} ÷ ${c.conc} = ${r1(mg/c.conc)} ml`}
-    const lo=c.alt?Math.min(c.lo,c.alt.lo):c.lo,hi=c.alt?Math.max(c.hi,c.alt.hi):c.hi;
-    co.hidden=v>=lo&&v<=hi;co.textContent=`Outside the sheet's range of ${c.lo}–${c.hi} ${c.kind==="inf"?"mcg/kg/min":"mg/kg"}`;};
+    const m=mlhrU(v,u.u,c),base=f.base||"mg";
+    cr.innerHTML=`${r1(m)} mL/hr<span>for ${v} ${esc(u.u)}${p.kg?` at ${W} kg`:""}</span>`;
+    cw.textContent=`${v} ${u.u}${p.kg?` × ${W} kg`:""}${p.t==="min"?" × 60 min":""}${p.m!==base?` × ${MU[p.m]} (${p.m}→${base})`:""} = ${r1(perHr(v,u.u))} ${base}/hr; ÷ ${c} ${base}/ml = ${r1(m)} mL/hr`;
+    const msg=[];if(u.max!=null&&v>u.max)msg.push(`Above the sheet maximum of ${u.max} ${u.u}`);else if(u.lo!=null&&(v<u.lo||v>u.hi))msg.push(`Outside the sheet's range of ${u.lo}–${u.hi} ${u.u}`);
+    co.hidden=!msg.length;co.textContent=msg.join('. ');
+  };
   cd.addEventListener('input',go);go();
 }
 function body(r){return F.map(([k,l])=>r[k]&&r[k]!=="—"?`<div class="f${k==="dose"?" big":""}${k==="push"?" push":""}"><h3>${l}</h3><p>${esc(r[k])}</p></div>`:"").join('')}
@@ -259,7 +295,7 @@ function open(n,tab,keep){
   const d=D.find(x=>x.n==n);if(!d)return;
   const i=tab||0,old=keep&&dlg.querySelector('#cd')?dlg.querySelector('#cd').value:null;cur={n:d.n,i};
   dlg.innerHTML=`<div class="dh"><div class="dtop"><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}${d.rows.length===1&&d.rows[0].label?" · "+esc(d.rows[0].label):""}</div></div><button class="x" id="x" type="button" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" type="button" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${calcBlock(d)}${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
-  if(old!==null&&dlg.querySelector('#cd'))dlg.querySelector('#cd').value=old;
+  if(old!==null&&dlg.querySelector('#cd')&&!(K[d.n]&&K[d.n].inf))dlg.querySelector('#cd').value=old;
   wireCalc(d);
   dlg.querySelector('#x').onclick=()=>dlg.close();
   dlg.querySelectorAll('.tab').forEach(b=>b.onclick=()=>open(n,+b.dataset.i));
