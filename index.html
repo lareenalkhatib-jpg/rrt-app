@@ -147,6 +147,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const q=document.getElementById('q'),list=document.getElementById('list'),chips=document.getElementById('chips'),count=document.getElementById('count'),dlg=document.getElementById('dlg'),clr=document.getElementById('clr');
 let cat="all";
 try{cat=localStorage.getItem('rrt-cat')||"all"}catch(e){}
+if(!C.some(c=>c[0]===cat))cat="all";
 chips.innerHTML=C.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
 const hay=d=>(d.name+" "+d.st+" "+(AL[d.name.toLowerCase()]||"")+" "+d.rows.map(r=>Object.values(r).join(" ")).join(" ")).toLowerCase();
 function render(){
@@ -173,7 +174,7 @@ chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)retur
 q.addEventListener('input',render);
 clr.addEventListener('click',()=>{q.value="";render();q.focus()});
 render();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 if(isApp())document.documentElement.classList.add('standalone');
 let bip=null;
