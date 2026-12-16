@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RRT medications</title>
+<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications. Search or filter 20 emergency drugs by situation, then open a card showing preparation, dosage, infusion rate, IV push and special considerations. Clean clinical look with a red header, like a pocket drug card or crash cart guide.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c8102e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RRT">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0a0b);--ink:light-dark(#141012,#f4eeef);--mute:light-dark(#5d5458,#b5a9ad);--red:#c8102e;--redd:light-dark(#9e0b23,#7a0a1c);--soft:light-dark(#fbe9ec,#2a1418);--line:light-dark(#e7dfe1,#2f2427);--card:light-dark(#ffffff,#181113);--blue:light-dark(#0b4f9c,#8fc0ff);--warn:light-dark(#fff4d6,#2e2610);--warnink:light-dark(#6b4c00,#f3d68a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+.logo{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+h1{margin:0;font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.sub{margin:2px 0 0;font-size:13px;opacity:.88}
+.search{max-width:760px;margin:14px auto 0;position:relative}
+.search input{width:100%;height:48px;border-radius:12px;border:0;padding:0 44px 0 42px;font-size:16px;background:#fff;color:#141012}
+.search input:focus{outline:3px solid #ffd2da;outline-offset:1px}
+.search svg{position:absolute;left:13px;top:14px}
+#clr{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:#6b5e62;font-size:22px;cursor:pointer;display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;max-width:760px;margin:12px auto 0;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+.chip:focus-visible,.drug:focus-visible,.x:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 14px;font-size:14px;margin:4px 0 14px}
+.count{font-size:14px;color:var(--mute);margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0}
+.drug{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:14px 4px;cursor:pointer}
+.num{width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--red);font-weight:800;display:grid;place-items:center;font-size:15px}
+.nm{font-weight:800;font-size:18px;line-height:1.2}
+.st{color:var(--mute);font-size:14px}
+.key{font-size:14px;margin-top:3px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--red);font-weight:600}
+.tag.arrest{background:var(--red);color:#fff}
+.chev{color:var(--mute);font-size:22px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+dialog{border:0;padding:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+@media(min-width:800px){dialog{max-width:720px;height:auto;max-height:90vh;margin:auto;border-radius:18px}}
+.dh{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 16px;position:sticky;top:0;z-index:2}
+.dtop{display:flex;align-items:flex-start;gap:10px}
+.dtop h2{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800;flex:1}
+.dh .st{color:#ffe1e6;font-size:15px;margin-top:4px}
+.x{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
+.tab{flex:none;min-height:38px;padding:0 14px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:var(--red)}
+.db{padding:6px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.f{padding:14px 0;border-bottom:1px solid var(--line)}
+.f h3{margin:0 0 4px;font-size:13px;font-weight:600;color:var(--mute)}
+.f p{margin:0;font-size:17px;white-space:pre-line}
+.f.big p{font-size:20px;font-weight:800}
+.f.push p{color:var(--red);font-weight:600}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+footer{margin-top:26px;font-size:13px;color:var(--mute)}
+footer h2{font-size:15px;color:var(--ink);margin:0 0 6px}
+footer ul{list-style:disc;padding-left:18px}
+@media(prefers-reduced-motion:no-preference){.drug{transition:background .15s}.drug:active{background:var(--soft)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 28 28"><rect x="10" y="2" width="8" height="24" rx="2" fill="#c8102e"/><rect x="2" y="10" width="24" height="8" rx="2" fill="#c8102e"/></svg></div>
+    <div><h1>RRT</h1><p class="sub">Rapid response IV medication reference</p></div>
+  </div>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#6b5e62" stroke-width="2"/><path d="M13 13l5 5" stroke="#6b5e62" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search drug, e.g. amio, NS, push" autocomplete="off" aria-label="Search medications">
+    <button id="clr" aria-label="Clear search">×</button>
+  </div>
+  <div class="chips" id="chips" role="toolbar" aria-label="Filter by situation"></div>
+</header>
+<main>
+  <p class="note">Reference only. Content is copied from the RRT medication sheet. Always confirm against your hospital guideline and the prescriber's order.</p>
+  <p class="count" id="count"></p>
+  <ul id="list"></ul>
+  <footer>
+    <h2>Sources listed in the RRT medication sheet</h2>
+    <ul>
+      <li>Intravenous medication administration guidelines, version 3, January 2023, hospital pharmacy</li>
+      <li>AHA 2025 guidelines</li>
+      <li>Intravenous medication administration guidelines, EMD</li>
+      <li>Critical care intravenous infusion drugs (list)</li>
+    </ul>
+    <p>Prototype. Situation filters are an app grouping added for navigation, not part of the source sheet.</p>
+  </footer>
+</main>
+<dialog id="dlg" aria-labelledby="dn"></dialog>
+<script>
+{
+const D=[
+{n:1,name:"Adenosine",st:"6 mg/3 ml",t:["arrhythmia"],key:"1st 6 mg, 2nd 12 mg · rapid push",rows:[{prep:"Undiluted",dose:"First dose: 6 mg\nSecond dose: 12 mg",inf:"—",push:"Over 1–2 sec together with 20 ml NS",sp:"If central line: 3 mg.\nPeripheral line can use.\nCardiac monitoring"}]},
+{n:2,name:"Adrenaline",st:"1 mg/1 ml (1:1000)",t:["arrest","pressor"],key:"Arrest 1 mg push · infusion 0.01–2 mcg/kg/min",rows:[{prep:"16 mg in 50 ml D5W",dose:"0.01–2 mcg/kg/min\nBradycardia: epinephrine 2 to 10 mcg/min infusion (AHA protocol)",inf:"0.01–2 mcg/kg/min\nBradycardia: epinephrine 2 to 10 mcg/min infusion",push:"1 mg at the time of cardiac arrest",sp:"Cardiac monitoring"}]},
+{n:3,name:"Amiodarone",st:"150 mg/3 ml",t:["arrest","arrhythmia"],key:"Pulseless VT/VF 300 mg then 150 mg",rows:[
+ {label:"Pulseless VT/VF",prep:"Undiluted administration at pulseless VT/VF",dose:"300 mg IV: 1st dose\n150 mg IV: 2nd dose",inf:"—",push:"IV push",sp:"Cardiac monitoring"},
+ {label:"VT with pulse",prep:"Initial bolus: amiodarone (first dose) 150 mg in 50 ml",dose:"150 mg (if recur will repeat)",inf:"Initial infusion: 150 mg in 50 ml D5W over 10 minutes, followed by maintenance infusion of 1 mg/min IV for first 6 hours",push:"Not applicable",sp:"Compatible with D5W\nCardiac monitoring"}]},
+{n:4,name:"Atropine",st:"0.5 mg/1 ml",t:["arrhythmia"],key:"1 mg bolus · max 3 mg",rows:[{prep:"Undiluted",dose:"1 mg bolus\nMaximum dose: 3 mg (3–5 minutes)",inf:"—",push:"IV push",sp:"Do not administer less than 0.5 mg\nCardiac monitoring"}]},
+{n:5,name:"Calcium gluconate",st:"10%, 10 ml",t:["arrest","electrolyte"],key:"Infuse over 30–60 min · push in arrest",rows:[{prep:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)",dose:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)\nCompatible: D5W/NS",inf:"Over 30–60 minutes",push:"IV push in cardiac arrest cases",sp:"Central line preferred, cardiac monitoring"}]},
+{n:6,name:"Diltiazem",st:"25 mg/5 ml",t:["arrhythmia"],key:"Bolus over 2 min · 5–15 mg/hr",rows:[{prep:"25 mg dissolve with diluent provided or 5 ml D5W/NS",dose:"≤ 5 mg/ml",inf:"5–15 mg/hr\nMaximum 15 mg/hr",push:"Undiluted\nBolus dose over 2 minutes",sp:"Continuous cardiac monitoring and BP monitoring\nCompatible with D5W/NS"}]},
+{n:7,name:"Dextrose 50%",st:"50 ml",t:["electrolyte"],key:"3 ml over 1 minute",rows:[{prep:"Undiluted",dose:"50 to 100 mg/ml",inf:"Central line: 50% (500 mg/ml)\nPeripheral line: 12.5",push:"3 ml over 1 minute (ED pharmacy guidelines)",sp:"Cardiac monitoring"}]},
+{n:8,name:"Dopamine",st:"40 mg/ml",t:["pressor"],key:"2–20 mcg/kg/min",rows:[{prep:"200 mg in 50 ml D5W",dose:"2–20 mcg/kg/min",inf:"2–20 mcg/kg/min\nAdult bradycardia (AHA guidelines): 5–20 mcg/kg/min",push:"—",sp:"Cardiac monitoring\nD5W and NS"}]},
+{n:9,name:"Etomidate",st:"2 mg/ml",t:["airway"],key:"Push over 30–60 sec",rows:[{prep:"Undiluted",dose:"2 mg/ml",inf:"—",push:"30 to 60 seconds",sp:"Cardiac monitoring\nAny faster may cause hypotension"}]},
+{n:10,name:"Hydrocortisone",st:"100 mg/2 ml",t:["other"],key:"25–200 mg · push ≥ 20–30 sec",rows:[{prep:"2 ml SWFI or NS, D5W",dose:"25–200 mg",inf:"—",push:"At least 20 to 30 sec",sp:""}]},
+{n:11,name:"Furosemide",st:"20 mg/2 ml",t:["other"],key:"Max rate 4 mg/min",rows:[
+ {label:"IV push",prep:"Undiluted for IV push",dose:"Undiluted 10 mg/ml",inf:"Maximum concentration for IV infusion: 10 mg/ml\nMaximum rate: 4 mg/minute",push:"Undiluted\n20–40 mg/min",sp:"For continuous infusion based on diuretic response. Maximum rate is 4 mg/minute\nBlood pressure monitoring before administration\nCompatible with NS/D5W"},
+ {label:"Infusion",prep:"Infusion: 80 mg in 40 ml NS",dose:"1 mg/ml or 2 mg/ml",inf:"Maximum concentration for IV infusion: 10 mg/ml\nMaximum rate: 4 mg/minute",push:"Undiluted\n20–40 mg/min",sp:"For continuous infusion based on diuretic response. Maximum rate is 4 mg/minute\nBlood pressure monitoring before administration\nCompatible with NS/D5W"}]},
+{n:12,name:"Magnesium sulphate",st:"MgSO4 50% in 5 ml = 2.5 g (in RRT bag)",t:["arrest","electrolyte"],key:"1–4 g · arrest 1–2 g push",rows:[{prep:"Infusion: 1–4 g in 100 ml NS\n1–2 g in 10 ml NS push (cardiac arrest)",dose:"1–4 g",inf:"1–4 g in 100 ml NS\n1 g in 30 minutes (emergency pharmacy guidelines)\nIf asymptomatic hypomagnesemia: 1 g/hr (latest pharmacy guidelines)",push:"Maximum ≤ 150 mg/min over 10 to 15 min\n1–2 g in 10 ml NS push (cardiac arrest)\nIn preeclampsia and eclampsia: 4 g, ≤ 4 g over 4–5 minutes",sp:"Cardiac monitor\nCompatible with D5W/NS"}]},
+{n:13,name:"Nitroglycerin",st:"50 mg/10 ml",t:["pressor"],key:"5–300 mcg/min",rows:[{prep:"50 mg in 40 ml NS/D5W",dose:"5–300 mcg/minute",inf:"5–300 mcg/minute",push:"NA",sp:"Increase by 10 mcg every 5 to 15 minutes as needed for response, maximum 400 mcg/min"}]},
+{n:14,name:"Noradrenaline",st:"1 mg/1 ml",t:["pressor"],key:"0.01–2 mcg/kg/min",rows:[{prep:"16 mg in 50 ml D5W (total 50 ml)",dose:"0.01–2 mcg/kg/min",inf:"0.01–2 mcg/kg/min",push:"NA",sp:"Cardiac monitor\nD5W/NS"}]},
+{n:15,name:"Potassium chloride",st:"1.5 g/10 ml ampule",t:["electrolyte"],key:"Peripheral max 10 mEq/hr · central 40",rows:[{prep:"20 mEq in 100 ml NS",dose:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",inf:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",push:"NA",sp:"Cardiac monitoring\nCompatible: D5W/NS"}]},
+{n:16,name:"Propranolol",st:"1 mg/1 ampule",t:["arrhythmia"],key:"Push 1 mg/min or slower",rows:[{prep:"Undiluted: IV push\n15 mg in 50 ml NS/D5W",dose:"0.02 mg/ml to 0.1 mg/ml",inf:"0.02 mg/ml to 0.1 mg/ml: 30 minute",push:"Undiluted\n1 mg/minute or slow",sp:"Patient under monitor\nD5W/NS"}]},
+{n:17,name:"Propofol",st:"10 mg/ml",t:["airway"],key:"1–200 mg/hr · push 10 sec per 20–40 mg",rows:[{prep:"Neat",dose:"10 mg/ml",inf:"1–200 mg/hr",push:"10 sec for every 20–40 mg",sp:"Under monitoring"}]},
+{n:18,name:"Rocuronium bromide",st:"10 mg/1 ml",t:["airway"],key:"0.6–1.2 mg/kg · push 5–15 sec",rows:[{prep:"Undiluted",dose:"0.6–1.2 mg/kg",inf:"NA",push:"5–15 seconds",sp:"Under monitor\nCompatible D5W/NS"}]},
+{n:19,name:"Sodium bicarbonate 8.4%",st:"50 ml",t:["arrest","electrolyte"],key:"Arrest 0.5–1 mEq/kg over 1–3 min",rows:[{prep:"Undiluted",dose:"0.5 mEq/ml",inf:"0.5 mEq/ml",push:"1 mEq/ml\n0.5–1 mEq/kg over 1–3 minutes for cardiac arrest",sp:"IV either undiluted or dilute with D5W"}]},
+{n:20,name:"Suxamethonium",st:"50 mg/ml",t:["airway"],key:"0.3–1 mg/kg · rapid push",rows:[{prep:"Undiluted",dose:"0.3–1 mg/kg over 30 seconds",inf:"NA",push:"Rapid IV push",sp:"Compatible D5W/NS"}]}
+];
+const AL={adrenaline:"epinephrine",noradrenaline:"norepinephrine levophed",suxamethonium:"succinylcholine sux",amiodarone:"amio cordarone","sodium bicarbonate 8.4%":"bicarb nahco3","potassium chloride":"kcl","magnesium sulphate":"mgso4 magnesium sulfate","nitroglycerin":"gtn ntg","furosemide":"lasix","rocuronium bromide":"roc","calcium gluconate":"ca"};
+const C=[["all","All"],["arrest","Cardiac arrest"],["arrhythmia","Arrhythmia"],["pressor","Infusions & pressors"],["airway","Intubation"],["electrolyte","Electrolytes & glucose"],["other","Other"]];
+const TL={arrest:"Cardiac arrest",arrhythmia:"Arrhythmia",pressor:"Infusion",airway:"Intubation",electrolyte:"Electrolyte",other:"Other"};
+const F=[["prep","Preparation"],["dose","Dosage"],["inf","Infusion rate"],["push","IV push"],["sp","Special consideration"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const q=document.getElementById('q'),list=document.getElementById('list'),chips=document.getElementById('chips'),count=document.getElementById('count'),dlg=document.getElementById('dlg'),clr=document.getElementById('clr');
+let cat="all";
+try{cat=localStorage.getItem('rrt-cat')||"all"}catch(e){}
+chips.innerHTML=C.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
+const hay=d=>(d.name+" "+d.st+" "+(AL[d.name.toLowerCase()]||"")+" "+d.rows.map(r=>Object.values(r).join(" ")).join(" ")).toLowerCase();
+function render(){
+  const s=q.value.trim().toLowerCase();
+  clr.style.display=s?"block":"none";
+  const r=D.filter(d=>(cat==="all"||d.t.includes(cat))&&(!s||s.split(/\s+/).every(w=>hay(d).includes(w))));
+  count.textContent=r.length===D.length?`${D.length} medications`:`${r.length} of ${D.length} medications`;
+  list.innerHTML=r.length?r.map(d=>`<li><button class="drug" data-n="${d.n}"><span class="num">${d.n}</span><span><span class="nm">${esc(d.name)}</span> <span class="st">${esc(d.st)}</span><div class="key">${esc(d.key)}</div><div class="tags">${d.t.map(t=>`<span class="tag ${t}">${TL[t]}</span>`).join('')}</div></span><span class="chev" aria-hidden="true">›</span></button></li>`).join(''):`<li class="empty">No medication matches “${esc(s)}”.</li>`;
+}
+function body(r){return F.map(([k,l])=>r[k]&&r[k]!=="—"?`<div class="f${k==="dose"?" big":""}${k==="push"?" push":""}"><h3>${l}</h3><p>${esc(r[k])}</p></div>`:"").join('')}
+function open(n,tab){
+  const d=D.find(x=>x.n==n);if(!d)return;
+  const i=tab||0;
+  dlg.innerHTML=`<div class="dh"><div class="dtop"><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}</div></div><button class="x" id="x" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
+  dlg.querySelector('#x').onclick=()=>dlg.close();
+  dlg.querySelectorAll('.tab').forEach(b=>b.onclick=()=>open(n,+b.dataset.i));
+  if(!dlg.open)dlg.showModal();
+  if(location.hash!=="#drug-"+n)history.replaceState(null,"","#drug-"+n);
+}
+dlg.addEventListener('close',()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search)});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+list.addEventListener('click',e=>{const b=e.target.closest('.drug');if(b)open(b.dataset.n)});
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.k;try{localStorage.setItem('rrt-cat',cat)}catch(e){}chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===cat));render()});
+q.addEventListener('input',render);
+clr.addEventListener('click',()=>{q.value="";render();q.focus()});
+render();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+const m=location.hash.match(/^#drug-(\d+)$/);if(m)open(m[1]);
+}
+</script>
+</body>
+</html>
