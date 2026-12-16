@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RRT medications</title>
-<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications. Search or filter 20 emergency drugs for non-cardiac-arrest calls by situation, then open a card showing preparation, dosage, infusion rate, IV push and special considerations. Has an Install button with home screen steps. Clean clinical look with a red header, like a pocket drug card or crash cart guide.">
+<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications on non-cardiac-arrest calls. Enter the patient's weight, pick a big category tile, and open a drug card showing preparation, dosage, infusion rate, IV push and special considerations, with weight-based doses and mL/hr worked out. Clean clinical look with a red header, like a pocket drug card or infusion calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,55 +14,66 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0a0b);--ink:light-dark(#141012,#f4eeef);--mute:light-dark(#5d5458,#b5a9ad);--red:#c8102e;--redd:light-dark(#9e0b23,#7a0a1c);--soft:light-dark(#fbe9ec,#2a1418);--line:light-dark(#e7dfe1,#2f2427);--card:light-dark(#ffffff,#181113);--blue:light-dark(#0b4f9c,#8fc0ff);--warn:light-dark(#fff4d6,#2e2610);--warnink:light-dark(#6b4c00,#f3d68a)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0a0b);--ink:light-dark(#141012,#f4eeef);--mute:light-dark(#5d5458,#b5a9ad);--red:#c8102e;--soft:light-dark(#fbe9ec,#2a1418);--line:light-dark(#e7dfe1,#2f2427);--card:light-dark(#ffffff,#181113);--blue:light-dark(#0b4f9c,#8fc0ff);--teal:light-dark(#0f6e72,#6fd3d6);--tsoft:light-dark(#e3f4f4,#10292a);--warn:light-dark(#fff4d6,#2e2610);--warnink:light-dark(#6b4c00,#f3d68a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5}
-.top{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
-.logo{width:52px;height:52px;border-radius:12px;background:#fff;flex:none}
-h1{margin:0;font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
-.sub{margin:2px 0 0;font-size:13px;opacity:.88}
+header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));position:sticky;top:0;z-index:5}
+.top,.wt,.search{max-width:760px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
 .top>div{flex:1}
+.logo{width:52px;height:52px;border-radius:12px;background:#fff;flex:none}
+h1{margin:0;font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:800}
+.sub{margin:2px 0 0;font-size:13px;opacity:.88}
 #inst{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#fff;color:var(--red);font-weight:800;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:6px}
-#inst:focus-visible{outline:3px solid #ffd2da;outline-offset:2px}
 .standalone #inst,.standalone .apk{display:none}
-#how{max-width:440px;height:auto;margin:auto;border-radius:18px;padding:20px}
-#how h2{margin:0 0 10px;font-size:24px}
-#how ol{margin:0 0 16px;padding-left:22px;font-size:17px}
-#how li{margin:8px 0}
-#how button{width:100%;min-height:48px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
-.search{max-width:760px;margin:14px auto 0;position:relative}
-.search input{width:100%;height:48px;border-radius:12px;border:0;padding:0 44px 0 42px;font-size:16px;background:#fff;color:#141012}
-.search input:focus{outline:3px solid #ffd2da;outline-offset:1px}
-.search svg{position:absolute;left:13px;top:14px}
-#clr{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;color:#6b5e62;font-size:22px;cursor:pointer;display:none}
-.chips{display:flex;gap:8px;overflow-x:auto;max-width:760px;margin:12px auto 0;padding-bottom:2px;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
-.chip:focus-visible,.drug:focus-visible,.x:focus-visible,.tab:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-main{max-width:760px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 14px;font-size:14px;margin:4px 0 14px}
-.count{font-size:14px;color:var(--mute);margin:0 0 8px}
+.wt{margin-top:14px;display:flex;align-items:center;gap:10px;background:#fff;color:#141012;border-radius:14px;padding:6px 6px 6px 14px}
+.wt label{font-weight:800;font-size:16px;flex:none}
+.wt input{flex:1;height:48px;border:0;background:transparent;font-size:24px;font-weight:800;text-align:right;color:#141012;width:100%}
+.wt input:focus{outline:none}
+.wt:focus-within{outline:3px solid #ffd2da}
+.wt .kg{font-weight:800;font-size:18px;flex:none}
+#wclr{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#f1e6e8;color:#6b5e62;font-size:20px;cursor:pointer;display:none}
+.search{margin-top:10px;position:relative}
+.search input{width:100%;height:46px;border-radius:12px;border:0;padding:0 44px 0 42px;font-size:16px;background:rgba(255,255,255,.18);color:#fff}
+.search input::placeholder{color:#ffe1e6}
+.search input:focus{outline:3px solid #ffd2da;background:#fff;color:#141012}
+.search input:focus::placeholder{color:#6b5e62}
+.search svg{position:absolute;left:13px;top:13px}
+#clr{position:absolute;right:1px;top:1px;width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer;display:none;color:inherit}
+main{max-width:760px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.note{background:var(--warn);color:var(--warnink);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{min-height:128px;border:0;border-radius:18px;background:var(--soft);color:var(--ink);text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;cursor:pointer}
+.tile svg{width:42px;height:42px;color:var(--red)}
+.tile b{font-size:19px;line-height:1.15;display:block}
+.tile small{font-size:14px;color:var(--mute)}
+.tile.w{background:var(--tsoft)}.tile.w svg{color:var(--teal)}
+.tile.w.on{background:var(--teal);color:#fff}.tile.w.on svg,.tile.w.on small{color:#fff}
+.all{margin-top:12px;width:100%;min-height:54px;border-radius:14px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:17px;cursor:pointer}
+.tile:focus-visible,.all:focus-visible,.drug:focus-visible,.x:focus-visible,.tab:focus-visible,.back:focus-visible,#inst:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.lh{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.back{min-height:44px;padding:0 14px 0 8px;border-radius:12px;border:0;background:var(--soft);color:var(--red);font-weight:800;cursor:pointer}
+.lh h2{margin:0;font-size:24px;line-height:1.1;flex:1}
+.count{font-size:14px;color:var(--mute);margin:0 0 4px}
 ul{list-style:none;margin:0;padding:0}
 .drug{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-bottom:1px solid var(--line);padding:14px 4px;cursor:pointer}
 .num{width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--red);font-weight:800;display:grid;place-items:center;font-size:15px}
 .nm{font-weight:800;font-size:18px;line-height:1.2}
 .st{color:var(--mute);font-size:14px}
 .key{font-size:14px;margin-top:3px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.tag{font-size:13px;padding:1px 8px;border-radius:6px;background:var(--soft);color:var(--red);font-weight:600}
+.wk{display:inline-block;margin-top:6px;font-size:14px;font-weight:800;color:var(--teal);background:var(--tsoft);border-radius:8px;padding:2px 8px}
 .chev{color:var(--mute);font-size:22px}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
+[hidden]{display:none!important}
 dialog{border:0;padding:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 @media(min-width:800px){dialog{max-width:720px;height:auto;max-height:90vh;margin:auto;border-radius:18px}}
 .dh{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 16px;position:sticky;top:0;z-index:2}
 .dtop{display:flex;align-items:flex-start;gap:10px}
-.dtop>div{flex:1}.dtop h2{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800;flex:1}
+.dtop>div{flex:1}.dtop h2{margin:0;font-size:clamp(28px,7vw,40px);line-height:1.05;font-weight:800}
 .dh .st{color:#ffe1e6;font-size:15px;margin-top:4px}
 .x{flex:none;width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:24px;cursor:pointer}
 .tabs{display:flex;gap:8px;margin-top:12px;overflow-x:auto}
@@ -74,11 +85,28 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 .f p{margin:0;font-size:17px;white-space:pre-line}
 .f.big p{font-size:20px;font-weight:800}
 .f.push p{color:var(--red);font-weight:600}
+.calc{margin:14px 0 4px;background:var(--tsoft);border-radius:16px;padding:14px}
+.calc h3{margin:0 0 10px;font-size:17px;color:var(--teal)}
+.calc .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.calc .row label{font-weight:600}
+.calc input{width:110px;height:48px;border-radius:10px;border:2px solid var(--teal);background:var(--bg);font-size:20px;font-weight:800;text-align:center}
+.calc .unit{color:var(--mute);font-size:15px}
+.res{margin-top:10px;font-size:clamp(30px,8vw,40px);font-weight:800;line-height:1.1;color:var(--teal)}
+.res span{display:block;font-size:16px;font-weight:600;color:var(--ink);margin-top:4px}
+.out{margin-top:6px;color:var(--red);font-weight:800;font-size:15px}
+.rng{margin-top:12px;display:grid;gap:6px}
+.rng div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,var(--teal) 25%,transparent);padding-top:6px;font-size:15px}
+.rng b{text-align:right}
+.calc details{margin-top:10px;font-size:15px}
+.calc summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:32px}
+.calc details p{margin:6px 0}
+.cnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+.ask{margin:14px 0 4px;border:2px dashed var(--teal);border-radius:16px;padding:14px;color:var(--teal);font-weight:600}
 .src{font-size:13px;color:var(--mute);margin-top:14px}
 footer{margin-top:26px;font-size:13px;color:var(--mute)}
 footer h2{font-size:15px;color:var(--ink);margin:0 0 6px}
 footer ul{list-style:disc;padding-left:18px}
-@media(prefers-reduced-motion:no-preference){.drug{transition:background .15s}.drug:active{background:var(--soft)}}
+@media(prefers-reduced-motion:no-preference){.tile,.drug{transition:transform .1s,background .15s}.tile:active{transform:scale(.97)}.drug:active{background:var(--soft)}}
 </style>
 </head>
 <body>
@@ -88,17 +116,29 @@ footer ul{list-style:disc;padding-left:18px}
     <div><h1>RRT</h1><p class="sub">Rapid response IV medications, non-arrest calls</p></div>
     <button id="inst" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7l4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install</button>
   </div>
-  <div class="search">
-    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="#6b5e62" stroke-width="2"/><path d="M13 13l5 5" stroke="#6b5e62" stroke-width="2" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="Search drug, e.g. amio, NS, push" autocomplete="off" aria-label="Search medications">
-    <button id="clr" aria-label="Clear search">×</button>
+  <div class="wt">
+    <label for="wt">Patient weight</label>
+    <input id="wt" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="—" autocomplete="off">
+    <span class="kg">kg</span>
+    <button id="wclr" type="button" aria-label="Clear weight">×</button>
   </div>
-  <div class="chips" id="chips" role="toolbar" aria-label="Filter by situation"></div>
+  <div class="search">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Search drug, e.g. amio, NS, push" autocomplete="off" aria-label="Search medications">
+    <button id="clr" type="button" aria-label="Clear search">×</button>
+  </div>
 </header>
 <main>
-  <p class="note">For rapid response calls where the patient is not in cardiac arrest. This app does not cover cardiac arrest. Reference only. Content is copied from the RRT medication sheet. Always confirm against your hospital guideline and the prescriber's order.</p>
-  <p class="count" id="count"></p>
-  <ul id="list"></ul>
+  <section id="home">
+    <p class="note">For rapid response calls where the patient is not in cardiac arrest. This app does not cover cardiac arrest. Reference only. Content is copied from the RRT medication sheet. Always confirm against your hospital guideline and the prescriber's order.</p>
+    <div class="tiles" id="tiles"></div>
+    <button class="all" id="all" type="button">All 20 medications</button>
+  </section>
+  <section id="lv" hidden>
+    <div class="lh"><button class="back" id="back" type="button">‹ Home</button><h2 id="lt"></h2></div>
+    <p class="count" id="count"></p>
+    <ul id="list"></ul>
+  </section>
   <footer>
     <h2>Sources listed in the RRT medication sheet</h2>
     <ul>
@@ -107,12 +147,12 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v2.apk">Download the RRT Android app</a>.</p>
-    <p>Prototype. Situation filters are an app grouping added for navigation, not part of the source sheet.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v3.apk">Download the RRT Android app</a>.</p>
+    <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Weight-based doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
 <dialog id="dlg" aria-labelledby="dn"></dialog>
-<dialog id="how" aria-labelledby="hh"><h2 id="hh">Install RRT</h2><ol id="steps"></ol><button id="hok" type="button">Got it</button></dialog>
+<dialog id="how" aria-labelledby="hh" style="max-width:440px;height:auto;margin:auto;border-radius:18px;padding:20px"><h2 id="hh" style="margin:0 0 10px;font-size:24px">Install RRT</h2><ol id="steps" style="margin:0 0 16px;padding-left:22px;font-size:17px"></ol><button id="hok" type="button" style="width:100%;min-height:48px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;cursor:pointer">Got it</button></dialog>
 <script>
 {
 const D=[
@@ -141,57 +181,124 @@ const D=[
 {n:20,name:"Suxamethonium",st:"50 mg/ml",t:["airway"],key:"0.3–1 mg/kg · rapid push",rows:[{prep:"Undiluted",dose:"0.3–1 mg/kg over 30 seconds",inf:"NA",push:"Rapid IV push",sp:"Compatible D5W/NS"}]}
 ];
 const AL={adrenaline:"epinephrine",noradrenaline:"norepinephrine levophed",suxamethonium:"succinylcholine sux",amiodarone:"amio cordarone","sodium bicarbonate 8.4%":"bicarb nahco3","potassium chloride":"kcl","magnesium sulphate":"mgso4 magnesium sulfate","nitroglycerin":"gtn ntg","furosemide":"lasix","rocuronium bromide":"roc","calcium gluconate":"ca"};
-const C=[["all","All"],["arrhythmia","Arrhythmia"],["pressor","Infusions & pressors"],["airway","Intubation"],["electrolyte","Electrolytes & glucose"],["other","Other"]];
-const TL={arrhythmia:"Arrhythmia",pressor:"Infusion",airway:"Intubation",electrolyte:"Electrolyte",other:"Other"};
+// Weight-based calculations. Doses and dilutions come from the sheet; the app only does the arithmetic.
+const K={
+ 2:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W: 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml",note:"Assumes 50 ml is the total volume, as the sheet states for noradrenaline. Check your syringe.",fixed:{label:"Bradycardia (AHA), not weight-based",lo:2,hi:10}},
+ 8:{kind:"inf",conc:4000,lo:2,hi:20,step:0.5,cw:"200 mg in 50 ml D5W: 200 mg ÷ 50 ml = 4 mg/ml = 4000 mcg/ml",note:"Assumes 50 ml is the total volume. Check your syringe.",alt:{label:"Adult bradycardia (AHA)",lo:5,hi:20}},
+ 14:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W (total 50 ml): 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml"},
+ 18:{kind:"bolus",conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 10 mg/ml"},
+ 20:{kind:"bolus",conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}
+};
+const CATS=[
+ {k:"arrhythmia",l:"Arrhythmia",i:'<path d="M2 24h9l4-10 6 20 5-14 3 4h15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {k:"pressor",l:"Infusions & pressors",i:'<rect x="13" y="3" width="18" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M17 13h10M22 27v6M22 37v4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="35" r="1.5" fill="currentColor"/>'},
+ {k:"airway",l:"Intubation",i:'<path d="M22 4v14M22 18c-4 0-6 4-9 10-2 5-6 9-9 7M22 18c4 0 6 4 9 10 2 5 6 9 9 7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'},
+ {k:"electrolyte",l:"Electrolytes & glucose",i:'<path d="M22 4C15 14 10 20 10 27a12 12 0 0 0 24 0c0-7-5-13-12-23z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>'},
+ {k:"weight",l:"Weight-based doses",w:1,i:'<path d="M8 14h28l4 26H4z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="22" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M22 30l5-7" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'},
+ {k:"other",l:"Other",i:'<circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M22 14v16M14 22h16" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>'}
+];
+const TL={arrhythmia:"Arrhythmia",pressor:"Infusions & pressors",airway:"Intubation",electrolyte:"Electrolytes & glucose",other:"Other",weight:"Weight-based doses",all:"All medications"};
 const F=[["prep","Preparation"],["dose","Dosage"],["inf","Infusion rate"],["push","IV push"],["sp","Special consideration"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const q=document.getElementById('q'),list=document.getElementById('list'),chips=document.getElementById('chips'),count=document.getElementById('count'),dlg=document.getElementById('dlg'),clr=document.getElementById('clr');
-let cat="all";
-try{cat=localStorage.getItem('rrt-cat')||"all"}catch(e){}
-if(!C.some(c=>c[0]===cat))cat="all";
-chips.innerHTML=C.map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
+const $=id=>document.getElementById(id);
+const q=$('q'),list=$('list'),count=$('count'),dlg=$('dlg'),clr=$('clr'),wt=$('wt'),wclr=$('wclr'),home=$('home'),lv=$('lv'),lt=$('lt'),tiles=$('tiles');
+const inCat=(d,k)=>k==="all"||(k==="weight"?!!K[d.n]:d.t.includes(k));
+// rounding: keep enough precision to be useful at the bedside
+const r1=x=>{const v=x>=10?Math.round(x*10)/10:x>=1?Math.round(x*100)/100:Math.round(x*1000)/1000;return String(v)};
+const mlhr=(dose,w,c)=>dose*w*60/c;
+let W=0,view="home",cat="all",cur=null;
+try{const v=parseFloat(sessionStorage.getItem('rrt-wt'));if(v>0&&v<=300){W=v;wt.value=v}}catch(e){}
+function summary(d){
+  const c=K[d.n];if(!c||!W)return"";
+  if(c.kind==="inf")return `${W} kg: ${r1(mlhr(c.lo,W,c.conc))}–${r1(mlhr(c.hi,W,c.conc))} mL/hr`;
+  return `${W} kg: ${r1(c.lo*W)}–${r1(c.hi*W)} mg = ${r1(c.lo*W/c.conc)}–${r1(c.hi*W/c.conc)} ml`;
+}
+function renderTiles(){
+  tiles.innerHTML=CATS.map(c=>{const n=D.filter(d=>inCat(d,c.k)).length;return `<button class="tile${c.w?" w"+(W?" on":""):""}" data-k="${c.k}" type="button"><svg viewBox="0 0 44 44" aria-hidden="true">${c.i}</svg><span><b>${c.l}</b><small>${c.w&&W?`Calculated for ${W} kg`:c.w?"Enter weight above":n+" medications"}</small></span></button>`}).join('');
+}
 const hay=d=>(d.name+" "+d.st+" "+(AL[d.name.toLowerCase()]||"")+" "+d.rows.map(r=>Object.values(r).join(" ")).join(" ")).toLowerCase();
-function render(){
+function show(v){view=v;home.hidden=v!=="home";lv.hidden=v!=="list";}
+function renderList(){
   const s=q.value.trim().toLowerCase();
   clr.style.display=s?"block":"none";
-  const r=D.filter(d=>(cat==="all"||d.t.includes(cat))&&(!s||s.split(/\s+/).every(w=>hay(d).includes(w))));
-  count.textContent=r.length===D.length?`${D.length} medications`:`${r.length} of ${D.length} medications`;
-  list.innerHTML=r.length?r.map(d=>`<li><button class="drug" data-n="${d.n}"><span class="num">${d.n}</span><span><span class="nm">${esc(d.name)}</span> <span class="st">${esc(d.st)}</span><div class="key">${esc(d.key)}</div><div class="tags">${d.t.map(t=>`<span class="tag ${t}">${TL[t]}</span>`).join('')}</div></span><span class="chev" aria-hidden="true">›</span></button></li>`).join(''):`<li class="empty">No medication matches “${esc(s)}”.</li>`;
+  const r=D.filter(d=>s?s.split(/\s+/).every(w=>hay(d).includes(w)):inCat(d,cat));
+  lt.textContent=s?"Search results":TL[cat];
+  count.textContent=`${r.length} medication${r.length===1?"":"s"}`+(!s&&cat==="weight"&&!W?" · enter the patient's weight at the top":"");
+  list.innerHTML=r.length?r.map(d=>{const w=summary(d);return `<li><button class="drug" data-n="${d.n}" type="button"><span class="num">${d.n}</span><span><span class="nm">${esc(d.name)}</span> <span class="st">${esc(d.st)}</span><div class="key">${esc(d.key)}</div>${w?`<span class="wk">${esc(w)}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join(''):`<li class="empty">No medication matches “${esc(s)}”.</li>`;
+}
+function render(){renderTiles();if(view==="list")renderList();if(dlg.open&&cur)open(cur.n,cur.i,true)}
+function calcBlock(d){
+  const c=K[d.n];if(!c)return"";
+  if(!W)return `<div class="ask">Enter the patient's weight at the top to calculate this drug's dose${c.kind==="inf"?" and mL/hr":""} automatically.</div>`;
+  const u=c.kind==="inf"?"mcg/kg/min":"mg/kg";
+  const rows=[[`Lowest dose (${c.lo} ${u})`,c.lo],[`Highest dose (${c.hi} ${u})`,c.hi]];
+  const line=v=>c.kind==="inf"?`${r1(mlhr(v,W,c.conc))} mL/hr`:`${r1(v*W)} mg = ${r1(v*W/c.conc)} ml`;
+  let extra="";
+  if(c.alt)extra+=`<div><span>${esc(c.alt.label)} ${c.alt.lo}–${c.alt.hi} ${u}</span><b>${r1(mlhr(c.alt.lo,W,c.conc))}–${r1(mlhr(c.alt.hi,W,c.conc))} mL/hr</b></div>`;
+  if(c.fixed)extra+=`<div><span>${esc(c.fixed.label)}: ${c.fixed.lo}–${c.fixed.hi} mcg/min</span><b>${r1(c.fixed.lo*60/c.conc)}–${r1(c.fixed.hi*60/c.conc)} mL/hr</b></div>`;
+  const formula=c.kind==="inf"?`mL/hr = dose (mcg/kg/min) × weight (kg) × 60 ÷ concentration (mcg/ml)`:`dose (mg) = dose (mg/kg) × weight (kg); volume (ml) = dose (mg) ÷ concentration (mg/ml)`;
+  return `<section class="calc" aria-label="Weight-based calculation"><h3>Calculated for ${W} kg</h3>
+  <div class="row"><label for="cd">Dose</label><input id="cd" type="number" inputmode="decimal" step="${c.step}" min="0" value="${c.lo}"><span class="unit">${u}</span></div>
+  <div class="res" id="cr"></div><div class="out" id="co" hidden></div>
+  <div class="rng">${rows.map(([l,v])=>`<div><span>${l}</span><b>${line(v)}</b></div>`).join('')}${extra}</div>
+  ${c.note?`<p class="out" style="color:var(--warnink)">${esc(c.note)}</p>`:""}<details><summary>How this is worked out</summary><p>Concentration: ${esc(c.cw)}.</p><p>${formula}</p><p id="cw"></p></details>
+  <p class="cnote">Worked out by the app from the sheet's dose range and dilution. Double-check before giving.</p></section>`;
+}
+function wireCalc(d){
+  const c=K[d.n],cd=dlg.querySelector('#cd');if(!c||!cd)return;
+  const go=()=>{const v=parseFloat(cd.value),cr=dlg.querySelector('#cr'),co=dlg.querySelector('#co'),cw=dlg.querySelector('#cw');
+    if(!(v>0)){cr.innerHTML="";cw.textContent="";co.hidden=true;return}
+    if(c.kind==="inf"){const m=mlhr(v,W,c.conc);cr.innerHTML=`${r1(m)} mL/hr<span>= ${r1(v*W)} mcg/min</span>`;cw.textContent=`${v} × ${W} × 60 ÷ ${c.conc} = ${r1(m)} mL/hr`}
+    else{const mg=v*W;cr.innerHTML=`${r1(mg)} mg<span>= ${r1(mg/c.conc)} ml of the ${c.conc} mg/ml vial</span>`;cw.textContent=`${v} × ${W} = ${r1(mg)} mg; ${r1(mg)} ÷ ${c.conc} = ${r1(mg/c.conc)} ml`}
+    const lo=c.alt?Math.min(c.lo,c.alt.lo):c.lo,hi=c.alt?Math.max(c.hi,c.alt.hi):c.hi;
+    co.hidden=v>=lo&&v<=hi;co.textContent=`Outside the sheet's range of ${c.lo}–${c.hi} ${c.kind==="inf"?"mcg/kg/min":"mg/kg"}`;};
+  cd.addEventListener('input',go);go();
 }
 function body(r){return F.map(([k,l])=>r[k]&&r[k]!=="—"?`<div class="f${k==="dose"?" big":""}${k==="push"?" push":""}"><h3>${l}</h3><p>${esc(r[k])}</p></div>`:"").join('')}
-function open(n,tab){
+function open(n,tab,keep){
   const d=D.find(x=>x.n==n);if(!d)return;
-  const i=tab||0;
-  dlg.innerHTML=`<div class="dh"><div class="dtop"><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}${d.rows.length===1&&d.rows[0].label?" · "+esc(d.rows[0].label):""}</div></div><button class="x" id="x" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
+  const i=tab||0,old=keep&&dlg.querySelector('#cd')?dlg.querySelector('#cd').value:null;cur={n:d.n,i};
+  dlg.innerHTML=`<div class="dh"><div class="dtop"><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}${d.rows.length===1&&d.rows[0].label?" · "+esc(d.rows[0].label):""}</div></div><button class="x" id="x" type="button" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" type="button" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${calcBlock(d)}${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
+  if(old!==null&&dlg.querySelector('#cd'))dlg.querySelector('#cd').value=old;
+  wireCalc(d);
   dlg.querySelector('#x').onclick=()=>dlg.close();
   dlg.querySelectorAll('.tab').forEach(b=>b.onclick=()=>open(n,+b.dataset.i));
   if(!dlg.open)dlg.showModal();
   if(location.hash!=="#drug-"+n)history.replaceState(null,"","#drug-"+n);
 }
-dlg.addEventListener('close',()=>{if(location.hash)history.replaceState(null,"",location.pathname+location.search)});
+dlg.addEventListener('close',()=>{cur=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search)});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 list.addEventListener('click',e=>{const b=e.target.closest('.drug');if(b)open(b.dataset.n)});
-chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.k;try{localStorage.setItem('rrt-cat',cat)}catch(e){}chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===cat));render()});
-q.addEventListener('input',render);
-clr.addEventListener('click',()=>{q.value="";render();q.focus()});
-render();
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
+tiles.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=b.dataset.k;q.value="";show("list");renderList();scrollTo(0,0)});
+$('all').addEventListener('click',()=>{cat="all";q.value="";show("list");renderList();scrollTo(0,0)});
+$('back').addEventListener('click',()=>{q.value="";clr.style.display="none";show("home")});
+q.addEventListener('input',()=>{if(q.value.trim()){show("list");renderList()}else{clr.style.display="none";if(cat==="all"&&view==="list")renderList();else show("home")}});
+clr.addEventListener('click',()=>{q.value="";clr.style.display="none";show("home");q.focus()});
+const setW=()=>{const v=parseFloat(wt.value);W=v>0&&v<=300?Math.round(v*10)/10:0;wclr.style.display=wt.value?"block":"none";try{W?sessionStorage.setItem('rrt-wt',W):sessionStorage.removeItem('rrt-wt')}catch(e){}render()};
+wt.addEventListener('input',setW);
+wt.addEventListener('keydown',e=>{if(e.key==="Enter")wt.blur()});
+wclr.addEventListener('click',()=>{wt.value="";setW();wt.focus()});
+window.rrtBack=()=>{if($('how').open){$('how').close();return true}if(dlg.open){dlg.close();return true}if(view!=="home"){q.value="";clr.style.display="none";show("home");return true}return false};
+// install
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/RRTApp/.test(navigator.userAgent);
 if(isApp())document.documentElement.classList.add('standalone');
 let bip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 addEventListener('appinstalled',()=>{bip=null});
-const how=document.getElementById('how'),steps=document.getElementById('steps');
-document.getElementById('hok').onclick=()=>how.close();
-document.getElementById('inst').addEventListener('click',async()=>{
+const how=$('how'),steps=$('steps');
+$('hok').onclick=()=>how.close();
+$('inst').addEventListener('click',async()=>{
   if(bip){try{bip.prompt();await bip.userChoice}catch(e){}bip=null;return}
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const S=ios?["Open this page in <b>Safari</b>.","Tap the <b>Share</b> button (the square with an arrow pointing up).","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>. RRT now appears on your home screen."]
-   :/Android/.test(ua)?["Open this page in <b>Chrome</b>.","Tap the <b>⋮</b> menu at the top right.","Tap <b>Install app</b> or <b>Add to Home screen</b>.","Tap <b>Install</b>. RRT now appears on your home screen."]
+   :/Android/.test(ua)?["Open this page in <b>Chrome</b>.","Tap the <b>⋮</b> menu at the top right.","Tap <b>Install app</b> or <b>Add to Home screen</b>.","Tap <b>Install</b>. RRT now appears on your home screen.","No Chrome (for example Huawei)? Use the Android app download at the bottom of this page."]
    :["Open this page on your phone.","On iPhone, use Safari: Share, then <b>Add to Home Screen</b>.","On Android, use Chrome: ⋮ menu, then <b>Install app</b>."];
   steps.innerHTML=S.map(x=>`<li>${x}</li>`).join('');
   how.showModal();
 });
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
+wclr.style.display=wt.value?"block":"none";
+renderTiles();
 const m=location.hash.match(/^#drug-(\d+)$/);if(m)open(m[1]);
 }
 </script>

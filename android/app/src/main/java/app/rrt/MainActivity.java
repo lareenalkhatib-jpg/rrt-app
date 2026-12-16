@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         web.evaluateJavascript(
-            "(function(){var d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()",
+            "(function(){if(window.rrtBack)return window.rrtBack();var d=document.querySelector('dialog[open]');if(d){d.close();return true}return false})()",
             r -> { if (!"true".equals(r)) finish(); });
     }
 }
