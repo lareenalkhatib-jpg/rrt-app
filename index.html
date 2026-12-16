@@ -24,6 +24,9 @@ header{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px
 .top,.wt,.search{max-width:760px;margin:0 auto}
 .top{display:flex;align-items:center;gap:12px}
 .top>div{flex:1}
+.hm{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--red);display:grid;place-items:center;cursor:pointer}
+.hm:focus-visible{outline:3px solid #ffd2da;outline-offset:2px}
+.dh .hm{width:44px;height:44px;background:rgba(255,255,255,.18);color:#fff}
 .logo{width:52px;height:52px;border-radius:16px;background:#fff;flex:none;border:2px solid #fff}
 h1{margin:0;font-size:clamp(26px,6vw,34px);line-height:1.05;font-weight:800}
 .sub{margin:2px 0 0;font-size:13px;opacity:.88}
@@ -113,6 +116,7 @@ footer ul{list-style:disc;padding-left:18px}
 <body>
 <header>
   <div class="top">
+    <button class="hm" id="hm" type="button" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <img class="logo" src="icon-192.png" alt="" width="52" height="52">
     <div><h1>RRT</h1><p class="sub">Rapid response IV medications, non-arrest calls</p></div>
     <button id="inst" type="button"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7l4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install</button>
@@ -136,7 +140,7 @@ footer ul{list-style:disc;padding-left:18px}
     <button class="all" id="all" type="button">All 20 medications</button>
   </section>
   <section id="lv" hidden>
-    <div class="lh"><button class="back" id="back" type="button">‹ Home</button><h2 id="lt"></h2></div>
+    <div class="lh"><h2 id="lt"></h2></div>
     <p class="count" id="count"></p>
     <ul id="list"></ul>
   </section>
@@ -148,7 +152,7 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v7.apk">Download the RRT Android app</a>.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v8.apk">Download the RRT Android app</a>.</p>
     <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
@@ -294,10 +298,11 @@ function body(r){return F.map(([k,l])=>r[k]&&r[k]!=="—"?`<div class="f${k==="d
 function open(n,tab,keep){
   const d=D.find(x=>x.n==n);if(!d)return;
   const i=tab||0,old=keep&&dlg.querySelector('#cd')?dlg.querySelector('#cd').value:null;cur={n:d.n,i};
-  dlg.innerHTML=`<div class="dh"><div class="dtop"><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}${d.rows.length===1&&d.rows[0].label?" · "+esc(d.rows[0].label):""}</div></div><button class="x" id="x" type="button" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" type="button" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${calcBlock(d)}${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
+  dlg.innerHTML=`<div class="dh"><div class="dtop"><button class="hm" id="dhm" type="button" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div><h2 id="dn">${esc(d.name)}</h2><div class="st">${esc(d.st)}${d.rows.length===1&&d.rows[0].label?" · "+esc(d.rows[0].label):""}</div></div><button class="x" id="x" type="button" aria-label="Close">×</button></div>${d.rows.length>1?`<div class="tabs" role="tablist">${d.rows.map((r,j)=>`<button class="tab" role="tab" type="button" data-i="${j}" aria-selected="${j===i}">${esc(r.label)}</button>`).join('')}</div>`:""}</div><div class="db">${calcBlock(d)}${body(d.rows[i])}<p class="src">From the RRT medication sheet, item ${d.n}. Verify before giving.</p></div>`;
   if(old!==null&&dlg.querySelector('#cd')&&!(K[d.n]&&K[d.n].inf))dlg.querySelector('#cd').value=old;
   wireCalc(d);
   dlg.querySelector('#x').onclick=()=>dlg.close();
+  dlg.querySelector('#dhm').onclick=goHome;
   dlg.querySelectorAll('.tab').forEach(b=>b.onclick=()=>open(n,+b.dataset.i));
   if(!dlg.open)dlg.showModal();
   if(location.hash!=="#drug-"+n)history.replaceState(null,"","#drug-"+n);
@@ -307,7 +312,8 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 list.addEventListener('click',e=>{const b=e.target.closest('.drug');if(b)open(b.dataset.n)});
 tiles.addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;cat=b.dataset.k;q.value="";show("list");renderList();scrollTo(0,0)});
 $('all').addEventListener('click',()=>{cat="all";q.value="";show("list");renderList();scrollTo(0,0)});
-$('back').addEventListener('click',()=>{q.value="";clr.style.display="none";show("home")});
+function goHome(){try{if($('how').open)$('how').close();if(dlg.open)dlg.close()}catch(e){}q.value="";clr.style.display="none";show("home");scrollTo(0,0)}
+$('hm').addEventListener('click',goHome);
 q.addEventListener('input',()=>{if(q.value.trim()){show("list");renderList()}else{clr.style.display="none";if(cat==="all"&&view==="list")renderList();else show("home")}});
 clr.addEventListener('click',()=>{q.value="";clr.style.display="none";show("home");q.focus()});
 const setW=()=>{const v=parseFloat(wt.value);W=v>0&&v<=300?Math.round(v*10)/10:0;wclr.style.display=wt.value?"block":"none";try{W?sessionStorage.setItem('rrt-wt',W):sessionStorage.removeItem('rrt-wt')}catch(e){}render()};

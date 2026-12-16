@@ -6,8 +6,8 @@ android {
         applicationId 'app.rrt.medications'
         minSdk 24
         targetSdk 35
-        versionCode 7
-        versionName '7.0'
+        versionCode 8
+        versionName '8.0'
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
