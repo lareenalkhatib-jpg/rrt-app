@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RRT medications</title>
-<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications on non-cardiac-arrest calls. Enter the patient's weight, pick a big category tile, and open a drug card showing preparation, dosage, infusion rate, IV push and special considerations, with an infusion calculator that turns an ordered rate into mL/hr. Clean clinical look with a red header, like a pocket drug card or infusion calculator.">
+<meta name="claude:search" content="A phone-first quick reference app for rapid response team IV medications on non-cardiac-arrest calls. Enter the patient's weight, pick a big category tile, and open a drug card showing preparation, dosage, infusion rate, IV push and special considerations, with an infusion calculator that turns an ordered rate into mL/hr, which you can also type or speak as a sentence. Clean clinical look with a red header, like a pocket drug card or infusion calculator.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c8102e">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -70,6 +70,24 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .wk{display:inline-block;margin-top:6px;font-size:14px;font-weight:800;color:var(--teal);background:var(--tsoft);border-radius:999px;padding:2px 10px}
 .chev{color:var(--mute);font-size:22px}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
+.askbox{background:var(--tsoft);border-radius:26px;padding:14px;margin:0 0 14px}
+.askbox label{display:block;font-weight:800;color:var(--teal);margin:0 0 8px;font-size:17px}
+.arow{display:flex;gap:8px;align-items:center}
+.arow input{flex:1;height:52px;border-radius:999px;border:2px solid var(--teal);background:var(--bg);padding:0 16px;font-size:16px;width:100%}
+.mic,.ago{flex:none;height:52px;border-radius:999px;border:0;cursor:pointer;font-weight:800}
+.mic{width:52px;background:var(--teal);color:#fff;display:grid;place-items:center}
+.mic.on{background:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.ago{padding:0 18px;background:var(--bg);color:var(--teal);border:2px solid var(--teal)}
+.mic:focus-visible,.ago:focus-visible,.arow input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ans{margin-top:12px;background:var(--bg);border-radius:20px;padding:12px 14px}
+.ans .und{font-size:14px;color:var(--mute)}
+.ans .und b{color:var(--ink)}
+.ans .big{font-size:clamp(30px,8vw,40px);font-weight:800;color:var(--teal);line-height:1.1;margin-top:4px}
+.ans .wk2{font-size:14px;margin-top:4px}
+.ans .err{color:var(--red);font-weight:700}
+.ans button{margin-top:10px;min-height:44px;border-radius:999px;border:0;background:var(--teal);color:#fff;font-weight:800;padding:0 18px;cursor:pointer}
 [hidden]{display:none!important}
 dialog{border:0;padding:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
@@ -135,6 +153,11 @@ footer ul{list-style:disc;padding-left:18px}
 </header>
 <main>
   <section id="home">
+    <form class="askbox" id="af" autocomplete="off">
+      <label for="ai">Ask for a pump rate</label>
+      <div class="arow"><input id="ai" type="text" enterkeyhint="go" placeholder="e.g. norepinephrine 0.1 mcg/kg/min 60 kg"><button class="mic" id="mic" type="button" aria-label="Speak"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="3" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button class="ago" id="ago" type="submit">Go</button></div>
+      <div id="ares" aria-live="polite"></div>
+    </form>
     <p class="note">For rapid response calls where the patient is not in cardiac arrest. This app does not cover cardiac arrest. Reference only. Content is copied from the RRT medication sheet. Always confirm against your hospital guideline and the prescriber's order.</p>
     <div class="tiles" id="tiles"></div>
     <button class="all" id="all" type="button">All 20 medications</button>
@@ -152,7 +175,7 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v8.apk">Download the RRT Android app</a>.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v9.apk">Download the RRT Android app</a>.</p>
     <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
@@ -321,6 +344,94 @@ wt.addEventListener('input',setW);
 wt.addEventListener('keydown',e=>{if(e.key==="Enter")wt.blur()});
 wclr.addEventListener('click',()=>{wt.value="";setW();wt.focus()});
 window.rrtBack=()=>{if($('how').open){$('how').close();return true}if(dlg.open){dlg.close();return true}if(view!=="home"){q.value="";clr.style.display="none";show("home");return true}return false};
+// Voice/typed order parser: "norepinephrine 0.1 mics per kilo per minute 60 kilos" -> {n, v, u, w}
+const SYN=[[14,"norepinephrine|noradrenaline|nor adrenaline|nor epinephrine|norad|levophed|levo"],[2,"epinephrine|adrenaline|adrenalin|epi"],[8,"dopamine|dopa"],[17,"propofol|diprivan"],[13,"nitroglycerin|nitroglycerine|glyceryl trinitrate|gtn|ntg|nitro"],[11,"furosemide|frusemide|lasix"],[15,"potassium chloride|potassium|kcl"],[12,"magnesium sulphate|magnesium sulfate|magnesium|mgso4|mag"],[18,"rocuronium|rocuronium bromide|roc"],[20,"suxamethonium|succinylcholine|sux"],[3,"amiodarone|amio|cordarone"]];
+const NW={zero:0,oh:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90};
+function words2num(t){
+  // turn spelled numbers ("zero point one", "sixty five", "one hundred twenty") into digits
+  const tok=t.split(/\s+/),out=[];let i=0;
+  while(i<tok.length){
+    if(!(tok[i] in NW)&&!(tok[i]==="point"&&/^\d/.test(tok[i+1]||"")===false&&(tok[i+1] in NW))&&tok[i]!=="hundred"){
+      if(tok[i]==="point"&&i+1<tok.length&&(tok[i+1] in NW)){/* handled below */}else{out.push(tok[i]);i++;continue}
+    }
+    let n=0,cur=0,dec="",seen=false;
+    while(i<tok.length){const w=tok[i];
+      if(w in NW){if(dec!==null&&dec!==""&&dec!=="."){dec+=NW[w];}else if(dec==="."){dec+=NW[w]}else{const v=NW[w];if(v>=20||cur===0||cur%10!==0||v>=10)cur+=v;else cur+=v;}seen=true;i++}
+      else if(w==="hundred"){cur=(cur||1)*100;seen=true;i++}
+      else if(w==="point"&&!dec){dec=".";i++}
+      else break}
+    n=cur;out.push(seen?String(n)+(dec&&dec!=="."?dec:""):"point");
+  }
+  return out.join(" ");
+}
+function parseOrder(raw){
+  let t=" "+String(raw).toLowerCase().replace(/µ/g,"mc").replace(/[,;]/g," ").replace(/(\d)\s*\.\s*(\d)/g,"$1.$2").replace(/\s+/g," ")+" ";
+  t=" "+words2num(t.trim())+" ";
+  t=t.replace(/(\d)\s+point\s+(\d)/g,"$1.$2").replace(/ point (\d)/g," 0.$1").replace(/ \.(\d)/g," 0.$1");
+  // drug
+  let n=null,name="";
+  for(const [k,re] of SYN){const m=t.match(new RegExp("\\b("+re+")\\b"));if(m){n=k;name=m[1];break}}
+  t=" "+t.replace(new RegExp("\\b"+(name||"#none#")+"\\b"),"")+" ";
+  // weight: number followed by kg/kilos not preceded by "per"
+  let w=null;
+  const wm=t.match(/(?:weigh(?:s|t|ing)?(?: is| of)?\s*)?(\d+(?:\.\d+)?)\s*(?:kg|kgs|kilo|kilos|kilogram|kilograms)\b(?!\s*(?:per|\/|a)\s*(?:min|minute|hour|hr|h)\b)/);
+  const before=wm?t.slice(0,wm.index):"";
+  if(wm&&!/(per|\/)\s*$/.test(before)){w=parseFloat(wm[1]);t=t.slice(0,wm.index)+" "+t.slice(wm.index+wm[0].length)}
+  else{const w2=t.match(/weigh(?:s|t|ing)?(?: is| of)?\s*(\d+(?:\.\d+)?)/);if(w2){w=parseFloat(w2[1]);t=t.replace(w2[0]," ")}}
+  // mass unit
+  let m=null;
+  if(/\b(mcg|mcgs|mic|mics|mike|mikes|micro|micros|microgram|micrograms|mcgm)\b/.test(t))m="mcg";
+  else if(/\b(meq|milliequivalents?|milli equivalents?|equivalents?)\b/.test(t))m="mEq";
+  else if(/\b(mg|mgs|milligram|milligrams|milligramme|milligrammes|migs|mils? ?grams?)\b/.test(t))m="mg";
+  else if(/\b(g|gm|gms|gram|grams|gramme|grammes)\b/.test(t))m="g";
+  // per kg
+  const kg=/(per|\/|a)\s*(kg|kilo|kilos|kilogram|kilograms)\b|mcg\/kg|mg\/kg|\/kg/.test(t)||/\b(mcg|mg)kg\b/.test(t);
+  // time
+  let tm=null;
+  if(/(per|\/|a|an|each)\s*(min|mins|minute|minutes)\b|\/min\b|\bmin\b/.test(t))tm="min";
+  else if(/(per|\/|a|an|each)\s*(hr|hrs|hour|hours|h)\b|\/h(r)?\b|\bhourly\b/.test(t))tm="hr";
+  // dose: first remaining number
+  const dm=t.match(/(\d+(?:\.\d+)?)/);const v=dm?parseFloat(dm[1]):null;
+  const u=m&&tm?`${m}${kg?"/kg":""}/${tm}`:null;
+  return {n,name,v,u,w,m,kg,tm};
+}
+
+// ---- Ask: typed or spoken orders ----
+const ai=$('ai'),ares=$('ares'),mic=$('mic');
+function answer(o){
+  const d=D.find(x=>x.n===o.n),k=K[o.n];
+  if(!d||!k)return `<div class="ans"><p class="err">I couldn't tell which drug you mean.</p><p class="wk2">Try one of: noradrenaline, adrenaline, dopamine, propofol, nitroglycerin, furosemide, potassium, magnesium, rocuronium, suxamethonium. For example "propofol 50 mg per hour".</p></div>`;
+  if(o.w&&o.w>0&&o.w<=300&&o.w!==W){wt.value=o.w;setW()}
+  const und=(extra)=>`<p class="und">Understood: <b>${esc(d.name)}</b>${o.v!=null?` · <b>${o.v}${o.u?" "+esc(o.u):""}</b>`:""}${W&&(o.w||(o.u&&pu(o.u).kg))?` · <b>${W} kg</b>`:""}${extra||""}</p>`;
+  if(k.bolus){const c=k.bolus;if(o.v==null)return `<div class="ans">${und()}<p class="err">Say or type the dose in mg/kg.</p></div>`;
+    if(!W)return `<div class="ans">${und()}<p class="err">Add the patient's weight, for example "70 kg".</p></div>`;
+    const mg=o.v*W;return `<div class="ans">${und(` · <b>${W} kg</b>`)}<div class="big">${r1(mg)} mg = ${r1(mg/c.conc)} ml</div><p class="wk2">${o.v} mg/kg × ${W} kg = ${r1(mg)} mg; ÷ ${c.conc} mg/ml = ${r1(mg/c.conc)} ml</p>${o.v<c.lo||o.v>c.hi?`<p class="err">Outside the sheet's range of ${c.lo}–${c.hi} mg/kg</p>`:""}<button type="button" data-open="${d.n}">Open ${esc(d.name)}</button></div>`}
+  if(!k.inf)return `<div class="ans">${und()}<p class="err">The app can't work out a pump rate for ${esc(d.name)} yet: the bag strength is missing from the sheet.</p><button type="button" data-open="${d.n}">Open ${esc(d.name)}</button></div>`;
+  const f=k.inf;let u=o.u&&f.units.find(x=>x.u===o.u);
+  if(!u&&!o.m&&o.tm)u=f.units.find(x=>pu(x.u).kg===o.kg&&pu(x.u).t===o.tm);
+  if(o.v==null)return `<div class="ans">${und()}<p class="err">Say or type the ordered rate, for example "${f.units[0].u}".</p></div>`;
+  if(!u)return `<div class="ans">${und()}<p class="err">${o.u?`${esc(d.name)} isn't set up for ${esc(o.u)}.`:"I couldn't tell the unit."} Use ${f.units.map(x=>x.u).join(", ")}.</p></div>`;
+  if(pu(u.u).kg&&!W)return `<div class="ans">${und()}<p class="err">This dose is per kg. Add the patient's weight, for example "60 kg".</p></div>`;
+  const c=f.conc[0].c,ml=mlhrU(o.v,u.u,c),base=f.base||"mg",p=pu(u.u);
+  const warn=u.max!=null&&o.v>u.max?`Above the sheet maximum of ${u.max} ${u.u}`:u.lo!=null&&(o.v<u.lo||o.v>u.hi)?`Outside the sheet's range of ${u.lo}–${u.hi} ${u.u}`:"";
+  sel[d.n]={ci:0,ui:f.units.indexOf(u),v:String(o.v)};
+  return `<div class="ans"><p class="und">Understood: <b>${esc(d.name)}</b> · <b>${o.v} ${esc(u.u)}</b>${p.kg?` · <b>${W} kg</b>`:""}</p><div class="big">${r1(ml)} mL/hr</div><p class="wk2">Bag: ${esc(f.conc[0].l)}${f.conc.length>1?" (change the bag on the drug page)":""}</p><p class="wk2">${o.v} ${esc(u.u)}${p.kg?` × ${W} kg`:""}${p.t==="min"?" × 60":""}${p.m!==base?` × ${MU[p.m]}`:""} = ${r1(perHr(o.v,u.u))} ${base}/hr ÷ ${c} = ${r1(ml)} mL/hr</p>${warn?`<p class="err">${warn}</p>`:""}${f.conc[0].chk?`<p class="wk2" style="color:var(--warnink)">${esc(f.conc[0].chk)}</p>`:""}<p class="cnote">Check the drug, dose and weight above before starting the pump.</p><button type="button" data-open="${d.n}">Open ${esc(d.name)}</button></div>`;
+}
+function ask(){const t=ai.value.trim();if(!t){ares.innerHTML="";return}ares.innerHTML=answer(parseOrder(t))}
+$('af').addEventListener('submit',e=>{e.preventDefault();ai.blur();ask()});
+ares.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)open(+b.dataset.open)});
+const voiceMsg=m=>{mic.classList.remove('on');ares.innerHTML=`<div class="ans"><p class="err">${m}</p><p class="wk2">You can tap the box and use your keyboard's microphone instead, or type the order.</p></div>`};
+window.rrtVoice=t=>{mic.classList.remove('on');ai.value=t;ask()};
+window.rrtVoiceErr=c=>voiceMsg(c==="cancel"?"Voice input was cancelled.":c==="nomatch"?"I didn't catch that. Try again.":"Voice input isn't available on this phone.");
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+mic.addEventListener('click',()=>{
+  if(window.RRTNative&&RRTNative.listen){mic.classList.add('on');try{RRTNative.listen()}catch(e){voiceMsg("Voice input isn't available on this phone.")}return}
+  if(!SR){voiceMsg("Voice input isn't supported in this browser.");return}
+  try{const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=1;
+    r.onresult=e=>window.rrtVoice(e.results[0][0].transcript);
+    r.onerror=e=>voiceMsg(e.error==="not-allowed"?"Microphone permission was blocked.":e.error==="no-speech"?"I didn't hear anything. Try again.":"Voice input isn't available right now ("+e.error+").");
+    r.onend=()=>mic.classList.remove('on');mic.classList.add('on');r.start()}catch(e){voiceMsg("Voice input isn't available here.")}
+});
 // install
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/RRTApp/.test(navigator.userAgent);
 if(isApp())document.documentElement.classList.add('standalone');
