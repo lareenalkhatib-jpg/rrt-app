@@ -175,7 +175,7 @@ q.addEventListener('input',render);
 clr.addEventListener('click',()=>{q.value="";render();q.focus()});
 render();
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
-const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/RRTApp/.test(navigator.userAgent);
 if(isApp())document.documentElement.classList.add('standalone');
 let bip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
