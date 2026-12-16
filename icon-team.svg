@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1c4a96"/><stop offset="1" stop-color="#0a2357"/></radialGradient>
+  </defs>
+  <rect id="bgrect" width="512" height="512" fill="url(#bg)"/>
+  <g id="art">
+    <!-- red arc over the team -->
+    <path d="M86 236 A186 186 0 0 1 426 236" fill="none" stroke="#e3262f" stroke-width="9" stroke-linecap="round"/>
+    <!-- left: nurse with cap -->
+    <g>
+      <path d="M86 336 C88 284 108 262 150 254 C192 262 212 284 214 336 Z" fill="#eef2f8"/>
+      <path d="M128 256 L150 284 L172 256" fill="none" stroke="#0e2b63" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M118 196 C112 222 116 244 124 250 L132 228 Z" fill="#dfe6f1"/>
+      <ellipse cx="150" cy="206" rx="31" ry="38" fill="#eef2f8"/>
+      <path d="M116 190 C116 160 184 160 184 190 L182 198 C160 190 140 190 118 198 Z" fill="#ffffff" stroke="#0e2b63" stroke-width="3"/>
+      <path d="M150 166 v20 M140 176 h20" stroke="#0e2b63" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <!-- right: staff member -->
+    <g>
+      <path d="M298 336 C300 284 320 262 362 254 C404 262 424 284 426 336 Z" fill="#eef2f8"/>
+      <path d="M340 256 L362 286 L384 256" fill="none" stroke="#0e2b63" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M386 292 h16" stroke="#0e2b63" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="362" cy="204" rx="32" ry="40" fill="#eef2f8"/>
+    </g>
+    <!-- centre: doctor with stethoscope, outlined so it stands in front -->
+    <g stroke="#0e2b63" stroke-width="7">
+      <path d="M168 340 C170 268 196 232 256 222 C316 232 342 268 344 340 Z" fill="#ffffff"/>
+      <ellipse cx="256" cy="148" rx="44" ry="54" fill="#ffffff"/>
+    </g>
+    <rect x="236" y="190" width="40" height="34" fill="#ffffff"/>
+    <path d="M222 226 L256 270 L290 226" fill="none" stroke="#0e2b63" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M214 236 C200 262 200 290 214 306 M298 236 C312 262 312 284 304 300" fill="none" stroke="#0e2b63" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="304" cy="308" r="10" fill="none" stroke="#0e2b63" stroke-width="5"/>
+    <circle cx="214" cy="310" r="5" fill="#0e2b63"/>
+    <!-- heartbeat line -->
+    <path d="M40 350 H206 L218 338 L230 352 L244 300 L258 382 L270 322 L280 356 L290 344 L300 350 H472" fill="none" stroke="#e3262f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- lettering -->
+    <text x="256" y="452" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-weight="900" font-size="118" fill="#ffffff" letter-spacing="2">RRT</text>
+    <text x="256" y="494" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-weight="700" font-size="36" fill="#ffffff">Rapid Response Team</text>
+  </g>
+</svg>
