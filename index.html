@@ -147,7 +147,7 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v3.apk">Download the RRT Android app</a>.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v4.apk">Download the RRT Android app</a>.</p>
     <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Weight-based doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
@@ -183,8 +183,8 @@ const D=[
 const AL={adrenaline:"epinephrine",noradrenaline:"norepinephrine levophed",suxamethonium:"succinylcholine sux",amiodarone:"amio cordarone","sodium bicarbonate 8.4%":"bicarb nahco3","potassium chloride":"kcl","magnesium sulphate":"mgso4 magnesium sulfate","nitroglycerin":"gtn ntg","furosemide":"lasix","rocuronium bromide":"roc","calcium gluconate":"ca"};
 // Weight-based calculations. Doses and dilutions come from the sheet; the app only does the arithmetic.
 const K={
- 2:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W: 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml",note:"Assumes 50 ml is the total volume, as the sheet states for noradrenaline. Check your syringe.",fixed:{label:"Bradycardia (AHA), not weight-based",lo:2,hi:10}},
- 8:{kind:"inf",conc:4000,lo:2,hi:20,step:0.5,cw:"200 mg in 50 ml D5W: 200 mg ÷ 50 ml = 4 mg/ml = 4000 mcg/ml",note:"Assumes 50 ml is the total volume. Check your syringe.",alt:{label:"Adult bradycardia (AHA)",lo:5,hi:20}},
+ 2:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W (total 50 ml): 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml",fixed:{label:"Bradycardia (AHA), not weight-based",lo:2,hi:10}},
+ 8:{kind:"inf",conc:4000,lo:2,hi:20,step:0.5,cw:"200 mg in 50 ml D5W (total 50 ml): 200 mg ÷ 50 ml = 4 mg/ml = 4000 mcg/ml",alt:{label:"Adult bradycardia (AHA)",lo:5,hi:20}},
  14:{kind:"inf",conc:320,lo:0.01,hi:2,step:0.01,cw:"16 mg in 50 ml D5W (total 50 ml): 16 mg ÷ 50 ml = 0.32 mg/ml = 320 mcg/ml"},
  18:{kind:"bolus",conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 10 mg/ml"},
  20:{kind:"bolus",conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}
