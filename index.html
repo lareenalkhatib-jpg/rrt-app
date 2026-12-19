@@ -153,7 +153,7 @@ footer ul{list-style:disc;padding-left:18px}
       <li>Intravenous medication administration guidelines, EMD</li>
       <li>Critical care intravenous infusion drugs (list)</li>
     </ul>
-    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="RRT-v11.apk">Download the RRT Android app</a>.</p>
+    <p class="apk">Android phone without Google Chrome, such as Huawei? <a href="get/">Download the RRT Android app</a>.</p>
     <p>Prototype. Categories are an app grouping added for navigation, not part of the source sheet. Doses and mL/hr are worked out by the app from the sheet's dose ranges and dilutions.</p>
   </footer>
 </main>
@@ -332,12 +332,7 @@ const how=$('how'),steps=$('steps');
 $('hok').onclick=()=>how.close();
 $('inst').addEventListener('click',async()=>{
   if(bip){try{bip.prompt();await bip.userChoice}catch(e){}bip=null;return}
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  const S=ios?["Open this page in <b>Safari</b>.","Tap the <b>Share</b> button (the square with an arrow pointing up).","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>. RRT now appears on your home screen."]
-   :/Android/.test(ua)?["Open this page in <b>Chrome</b>.","Tap the <b>⋮</b> menu at the top right.","Tap <b>Install app</b> or <b>Add to Home screen</b>.","Tap <b>Install</b>. RRT now appears on your home screen.","No Chrome (for example Huawei)? Use the Android app download at the bottom of this page."]
-   :["Open this page on your phone.","On iPhone, use Safari: Share, then <b>Add to Home Screen</b>.","On Android, use Chrome: ⋮ menu, then <b>Install app</b>."];
-  steps.innerHTML=S.map(x=>`<li>${x}</li>`).join('');
-  how.showModal();
+  location.href='get/';
 });
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
 wclr.style.display=wt.value?"block":"none";

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install RRT</title>
+<meta name="description" content="Install the RRT medications app on your phone.">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RRT">
+<style>
+:root{--red:#c8102e;--ink:#1b1b1f;--mute:#5d5d66;--bg:#fff;--card:#f5f2f2}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:460px;padding:32px 22px 40px;text-align:center}
+.logo{width:112px;height:112px;border-radius:28px;box-shadow:0 6px 20px rgba(200,16,46,.25)}
+h1{font-size:28px;margin:16px 0 4px}
+.sub{color:var(--mute);margin:0 0 26px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;border:0;border-radius:999px;background:var(--red);color:#fff;font-family:inherit;font-weight:800;font-size:20px;line-height:1;text-decoration:none;cursor:pointer}
+.btn svg{flex:none}
+.btn2{background:#fff;color:var(--red);border:2px solid var(--red);font-size:17px;min-height:52px;margin-top:12px}
+ol{text-align:left;background:var(--card);border-radius:24px;padding:18px 18px 18px 44px;margin:20px 0 0}
+ol li{margin:6px 0}
+.note{color:var(--mute);font-size:15px;margin-top:18px}
+.box{background:var(--card);border-radius:24px;padding:18px;margin-top:20px;text-align:left}
+.hide{display:none}
+.ic{display:inline-flex;vertical-align:-4px;background:#fff;border-radius:8px;padding:2px 4px;border:1px solid #ddd}
+code{word-break:break-all;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../icon-192.png" alt="">
+  <h1>RRT</h1>
+  <p class="sub">Rapid Response Team medication guide</p>
+
+  <!-- Already installed -->
+  <section id="done" class="hide">
+    <p class="box">RRT is already installed on this phone. It updates itself whenever it is opened with internet.</p>
+    <a class="btn" href="../">Open RRT</a>
+  </section>
+
+  <!-- Android -->
+  <section id="android" class="hide">
+    <button id="pwa" class="btn hide" type="button"><svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7l4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Install RRT</button>
+    <a id="apk" class="btn" href="../RRT-v12.apk" download><svg width="22" height="22" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2v9M5 7l4 4 4-4M3 15h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Download RRT</a>
+    <ol id="apksteps">
+      <li>Tap <b>Download RRT</b> above.</li>
+      <li>Open the downloaded file (tap the notification, or find <b>RRT-v12.apk</b> in Downloads).</li>
+      <li>If your phone asks, allow installing from this browser. This is only asked the first time.</li>
+      <li>Tap <b>Install</b>, then <b>Open</b>. RRT is now on your home screen.</li>
+    </ol>
+    <p id="pwastep" class="note hide">Tap <b>Install RRT</b>, then <b>Install</b> again in the box that appears. RRT goes on your home screen.</p>
+    <p class="note">The app updates itself whenever it is opened with internet, so you only install it once. It also works offline.</p>
+  </section>
+
+  <!-- iPhone / iPad -->
+  <section id="ios" class="hide">
+    <div id="notsafari" class="box hide"><b>First, open this page in Safari.</b> Tap the <b>⋯</b> or compass button and choose <b>Open in Safari</b>, or copy this link into Safari:<br><code id="link1"></code></div>
+    <ol>
+      <li>Tap the <b>Share</b> button <span class="ic"><svg width="16" height="18" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1v12M4 5l4-4 4 4M3 9H1.5v9.5h13V9H13" fill="none" stroke="#0a84ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span> at the bottom of Safari. On newer iPhones, tap <b>⋯</b> first, then <b>Share</b>.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. RRT is now on your home screen.</li>
+    </ol>
+    <p class="note">Apple only allows home-screen apps from Safari's Share menu, so these 3 taps are the shortest way. After that, the app updates itself whenever it is opened with internet and works offline.</p>
+  </section>
+
+  <!-- Computer -->
+  <section id="desk" class="hide">
+    <p class="box">Open this link on your phone to install RRT:<br><code id="link2"></code></p>
+    <a class="btn btn2" href="../">Use RRT in this browser</a>
+  </section>
+</main>
+<script>
+(function(){
+  var ua=navigator.userAgent, $=function(i){return document.getElementById(i)};
+  var link=location.href.split('#')[0];
+  $('link1').textContent=link; $('link2').textContent=link;
+  var installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/RRTApp/.test(ua);
+  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var android=/Android/.test(ua);
+  var show=function(id){$(id).classList.remove('hide')};
+  if(installed){show('done');return}
+  if(ios){
+    show('ios');
+    // Chrome, Firefox, Edge and in-app browsers (WhatsApp, Instagram, etc.) may hide Add to Home Screen.
+    if(/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line\/|WhatsApp|GSA\//.test(ua)||!/Safari/.test(ua))show('notsafari');
+  }else if(android){
+    show('android');
+    addEventListener('beforeinstallprompt',function(e){
+      e.preventDefault(); var bip=e;
+      // Chrome can install in one tap: offer that first, keep the download as a backup.
+      $('pwa').classList.remove('hide'); $('pwastep').classList.remove('hide');
+      $('apk').classList.add('btn2'); $('apksteps').classList.add('hide');
+      $('apk').lastChild.textContent='Or download the Android app';
+      $('pwa').onclick=function(){bip.prompt();bip.userChoice.then(function(c){if(c.outcome==='accepted'){$('android').classList.add('hide');show('done')}})};
+    });
+  }else{
+    show('desk');
+  }
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(function(){});
+})();
+</script>
+</body>
+</html>
