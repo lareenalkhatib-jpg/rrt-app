@@ -170,8 +170,8 @@ const D=[
 {n:5,name:"Calcium gluconate",st:"10%, 10 ml",t:["electrolyte"],key:"Infuse over 30–60 min",rows:[{prep:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)",dose:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)\nCompatible: D5W/NS",inf:"Over 30–60 minutes",push:"—",sp:"Central line preferred, cardiac monitoring"}]},
 {n:6,name:"Diltiazem",st:"25 mg/5 ml",t:["arrhythmia"],key:"Bolus over 2 min · 5–15 mg/hr",rows:[{prep:"25 mg dissolve with diluent provided or 5 ml D5W/NS",dose:"≤ 5 mg/ml",inf:"5–15 mg/hr\nMaximum 15 mg/hr",push:"Undiluted\nBolus dose over 2 minutes",sp:"Continuous cardiac monitoring and BP monitoring\nCompatible with D5W/NS"}]},
 {n:7,name:"Dextrose 50%",st:"50 ml",t:["electrolyte"],key:"3 ml over 1 minute",rows:[{prep:"Undiluted",dose:"50 to 100 mg/ml",inf:"Central line: 50% (500 mg/ml)\nPeripheral line: 12.5",push:"3 ml over 1 minute (ED pharmacy guidelines)",sp:"Cardiac monitoring"}]},
-{n:8,name:"Dopamine",st:"40 mg/ml",t:["pressor"],key:"2–20 mcg/kg/min",rows:[{prep:"200 mg in 50 ml D5W",dose:"2–20 mcg/kg/min",inf:"2–20 mcg/kg/min\nAdult bradycardia (AHA guidelines): 5–20 mcg/kg/min",push:"—",sp:"Cardiac monitoring\nD5W and NS"}]},
-{n:9,name:"Etomidate",st:"2 mg/ml",t:["airway"],key:"Push over 30–60 sec",rows:[{prep:"Undiluted",dose:"2 mg/ml",inf:"—",push:"30 to 60 seconds",sp:"Cardiac monitoring\nAny faster may cause hypotension"}]},
+{n:8,name:"Dopamine",st:"40 mg/ml (5 ml = 200 mg)",t:["pressor"],key:"2–20 mcg/kg/min",rows:[{prep:"200 mg in 50 ml D5W",dose:"2–20 mcg/kg/min",inf:"2–20 mcg/kg/min\nAdult bradycardia (AHA guidelines): 5–20 mcg/kg/min",push:"—",sp:"Cardiac monitoring\nD5W and NS"}]},
+{n:9,name:"Etomidate",st:"2 mg/ml (20 mg/10 ml)",t:["airway"],key:"Push over 30–60 sec",rows:[{prep:"Undiluted",dose:"2 mg/ml",inf:"—",push:"30 to 60 seconds",sp:"Cardiac monitoring\nAny faster may cause hypotension"}]},
 {n:10,name:"Hydrocortisone",st:"100 mg/2 ml",t:["other"],key:"25–200 mg · push ≥ 20–30 sec",rows:[{prep:"2 ml SWFI or NS, D5W",dose:"25–200 mg",inf:"—",push:"At least 20 to 30 sec",sp:""}]},
 {n:11,name:"Furosemide",st:"20 mg/2 ml",t:["other"],key:"Max rate 4 mg/min",rows:[
  {label:"IV push",prep:"Undiluted for IV push",dose:"Undiluted 10 mg/ml",inf:"Maximum concentration for IV infusion: 10 mg/ml\nMaximum rate: 4 mg/minute",push:"Undiluted\n20–40 mg/min",sp:"For continuous infusion based on diuretic response. Maximum rate is 4 mg/minute\nBlood pressure monitoring before administration\nCompatible with NS/D5W"},
@@ -179,10 +179,10 @@ const D=[
 {n:12,name:"Magnesium sulphate",st:"MgSO4 50% in 5 ml = 2.5 g (in RRT bag)",t:["electrolyte"],key:"1–4 g in 100 ml NS · 1 g in 30 min",rows:[{prep:"Infusion: 1–4 g in 100 ml NS",dose:"1–4 g",inf:"1–4 g in 100 ml NS\n1 g in 30 minutes (emergency pharmacy guidelines)\nIf asymptomatic hypomagnesemia: 1 g/hr (latest pharmacy guidelines)",push:"Maximum ≤ 150 mg/min over 10 to 15 min\nIn preeclampsia and eclampsia: 4 g, ≤ 4 g over 4–5 minutes",sp:"Cardiac monitor\nCompatible with D5W/NS"}]},
 {n:13,name:"Nitroglycerin",st:"50 mg/10 ml",t:["pressor"],key:"5–300 mcg/min",rows:[{prep:"50 mg in 40 ml NS/D5W",dose:"5–300 mcg/minute",inf:"5–300 mcg/minute",push:"NA",sp:"Increase by 10 mcg every 5 to 15 minutes as needed for response, maximum 400 mcg/min"}]},
 {n:14,name:"Noradrenaline",st:"1 mg/1 ml",t:["pressor"],key:"0.01–2 mcg/kg/min",rows:[{prep:"16 mg in 50 ml D5W (total 50 ml)",dose:"0.01–2 mcg/kg/min",inf:"0.01–2 mcg/kg/min",push:"NA",sp:"Cardiac monitor\nD5W/NS"}]},
-{n:15,name:"Potassium chloride",st:"1.5 g/10 ml ampule",t:["electrolyte"],key:"Peripheral max 10 mEq/hr · central 40",rows:[{prep:"20 mEq in 100 ml NS",dose:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",inf:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",push:"NA",sp:"Cardiac monitoring\nCompatible: D5W/NS"}]},
+{n:15,name:"Potassium chloride",st:"1.5 g/10 ml ampule (20 mEq/10 ml)",t:["electrolyte"],key:"Peripheral max 10 mEq/hr · central 40",rows:[{prep:"20 mEq in 100 ml NS",dose:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",inf:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",push:"NA",sp:"Cardiac monitoring\nCompatible: D5W/NS"}]},
 {n:16,name:"Propranolol",st:"1 mg/1 ampule",t:["arrhythmia"],key:"Push 1 mg/min or slower",rows:[{prep:"Undiluted: IV push\n15 mg in 50 ml NS/D5W",dose:"0.02 mg/ml to 0.1 mg/ml",inf:"0.02 mg/ml to 0.1 mg/ml: 30 minute",push:"Undiluted\n1 mg/minute or slow",sp:"Patient under monitor\nD5W/NS"}]},
-{n:17,name:"Propofol",st:"10 mg/ml",t:["airway"],key:"1–200 mg/hr · push 10 sec per 20–40 mg",rows:[{prep:"Neat",dose:"10 mg/ml",inf:"1–200 mg/hr",push:"10 sec for every 20–40 mg",sp:"Under monitoring"}]},
-{n:18,name:"Rocuronium bromide",st:"10 mg/1 ml",t:["airway"],key:"0.6–1.2 mg/kg · push 5–15 sec",rows:[{prep:"Undiluted",dose:"0.6–1.2 mg/kg",inf:"NA",push:"5–15 seconds",sp:"Under monitor\nCompatible D5W/NS"}]},
+{n:17,name:"Propofol",st:"10 mg/ml (200 mg/20 ml)",t:["airway"],key:"1–200 mg/hr · push 10 sec per 20–40 mg",rows:[{prep:"Neat",dose:"10 mg/ml",inf:"1–200 mg/hr",push:"10 sec for every 20–40 mg",sp:"Under monitoring"}]},
+{n:18,name:"Rocuronium bromide",st:"10 mg/1 ml (100 mg/10 ml)",t:["airway"],key:"0.6–1.2 mg/kg · push 5–15 sec",rows:[{prep:"Undiluted",dose:"0.6–1.2 mg/kg",inf:"NA",push:"5–15 seconds",sp:"Under monitor\nCompatible D5W/NS"}]},
 {n:19,name:"Sodium bicarbonate 8.4%",st:"50 ml",t:["electrolyte"],key:"Undiluted 0.5 mEq/ml",rows:[{prep:"Undiluted",dose:"0.5 mEq/ml",inf:"0.5 mEq/ml",push:"1 mEq/ml",sp:"IV either undiluted or dilute with D5W"}]},
 {n:20,name:"Suxamethonium",st:"50 mg/ml",t:["airway"],key:"0.3–1 mg/kg · rapid push",rows:[{prep:"Undiluted",dose:"0.3–1 mg/kg over 30 seconds",inf:"NA",push:"Rapid IV push",sp:"Compatible D5W/NS"}]}
 ];
@@ -205,15 +205,15 @@ const inCat=(d,k)=>k==="all"||(k==="weight"?!!K[d.n]:d.t.includes(k));
 // inf.conc: c = amount per ml in the base unit (mg, or mEq). units: rate units the user can type, with sheet ranges.
 const K={
  2:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min",lo:2,hi:10,note:"Bradycardia (AHA): 2–10 mcg/min"}]}},
- 8:{inf:{conc:[{l:"200 mg in 50 ml D5W (total 50 ml) = 4 mg/ml",c:4}],units:[{u:"mcg/kg/min",lo:2,hi:20,note:"Adult bradycardia (AHA): 5–20 mcg/kg/min"}]}},
+ 8:{inf:{conc:[{l:"200 mg (one 5 ml vial) in 50 ml D5W (total 50 ml) = 4 mg/ml",c:4}],units:[{u:"mcg/kg/min",lo:2,hi:20,note:"Adult bradycardia (AHA): 5–20 mcg/kg/min"}]}},
  14:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min"}]}},
  13:{inf:{conc:[{l:"50 mg (10 ml vial) + 40 ml NS/D5W = 50 ml total = 1 mg/ml",c:1,chk:"Assumes 50 ml total (vial 10 ml + 40 ml). Please confirm."}],units:[{u:"mcg/min",lo:5,hi:300,max:400,note:"Sheet maximum 400 mcg/min"}]}},
  17:{inf:{conc:[{l:"Vial 200 mg in 20 ml = 10 mg/ml (given neat)",c:10}],units:[{u:"mg/hr",lo:1,hi:200}]}},
  11:{inf:{conc:[{l:"80 mg in 40 ml NS = 2 mg/ml",c:2},{l:"1 mg/ml",c:1}],units:[{u:"mg/hr"},{u:"mg/min",max:4,note:"Sheet maximum rate 4 mg/min"}]}},
- 15:{inf:{base:"mEq",conc:[{l:"20 mEq in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
+ 15:{inf:{base:"mEq",conc:[{l:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
  12:{inf:{conc:[1,2,3,4].map(g=>({l:`${g} g in 100 ml NS = ${g*10} mg/ml`,c:g*10})),units:[{u:"g/hr",note:"1 g in 30 minutes = 2 g/hr · asymptomatic hypomagnesemia 1 g/hr"},{u:"mg/min",max:150,note:"Sheet maximum 150 mg/min"}]}},
  3:{fixed:{t:"VT with pulse, initial infusion",l:"150 mg in 50 ml D5W over 10 minutes",w:"50 ml ÷ 10 min × 60 = 300 mL/hr",r:"300 mL/hr"},miss:"Maintenance 1 mg/min: the sheet doesn't give the maintenance bag strength, so this can't be worked out yet."},
- 18:{bolus:{conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 10 mg/ml"}},
+ 18:{bolus:{conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 100 mg/10 ml = 10 mg/ml",vial:"100 mg/10 ml",vml:10}},
  20:{bolus:{conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}}
 };
 const MU={mcg:0.001,mg:1,g:1000,mEq:1};
@@ -276,7 +276,7 @@ function wireCalc(d){
   const k=K[d.n],cd=dlg.querySelector('#cd');if(!k||!cd)return;
   const cr=dlg.querySelector('#cr'),co=dlg.querySelector('#co'),cw=dlg.querySelector('#cw');
   if(k.bolus){const c=k.bolus;const go=()=>{const v=parseFloat(cd.value);if(!(v>0)){cr.innerHTML="";cw.textContent="";co.hidden=true;return}
-    const mg=v*W;cr.innerHTML=`${r1(mg)} mg<span>= ${r1(mg/c.conc)} ml of the ${c.conc} mg/ml vial</span>`;cw.textContent=`${v} × ${W} = ${r1(mg)} mg; ${r1(mg)} ÷ ${c.conc} = ${r1(mg/c.conc)} ml`;
+    const mg=v*W;cr.innerHTML=`${r1(mg)} mg<span>= ${r1(mg/c.conc)} ml of the ${c.conc} mg/ml vial${c.vml?` (${r1(mg/c.conc/c.vml)} × ${c.vial} vial)`:""}</span>`;cw.textContent=`${v} × ${W} = ${r1(mg)} mg; ${r1(mg)} ÷ ${c.conc} = ${r1(mg/c.conc)} ml`;
     co.hidden=v>=c.lo&&v<=c.hi;co.textContent=`Outside the sheet's range of ${c.lo}–${c.hi} mg/kg`};cd.addEventListener('input',go);go();return}
   if(!k.inf)return;
   const f=k.inf,s=sel[d.n],cc=dlg.querySelector('#cc'),cu=dlg.querySelector('#cu'),crg=dlg.querySelector('#crg');
