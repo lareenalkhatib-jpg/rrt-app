@@ -210,7 +210,10 @@ const K={
  13:{inf:{conc:[{l:"50 mg (10 ml vial) + 40 ml NS/D5W = 50 ml total = 1 mg/ml",c:1,chk:"Assumes 50 ml total (vial 10 ml + 40 ml). Please confirm."}],units:[{u:"mcg/min",lo:5,hi:300,max:400,note:"Sheet maximum 400 mcg/min"}]}},
  17:{inf:{conc:[{l:"Vial 200 mg in 20 ml = 10 mg/ml (given neat)",c:10}],units:[{u:"mg/hr",lo:1,hi:200}]}},
  11:{inf:{conc:[{l:"80 mg in 40 ml NS = 2 mg/ml",c:2},{l:"1 mg/ml",c:1}],units:[{u:"mg/hr"},{u:"mg/min",max:4,note:"Sheet maximum rate 4 mg/min"}]}},
- 15:{inf:{base:"mEq",conc:[{l:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
+ 15:{line:{u:"mEq",def:20,amp:{l:"20 mEq/10 ml ampule",amt:20,ml:10},conc:0.2,bag:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",L:[{l:"Peripheral",max:10},{l:"Central",max:40}]},inf:{base:"mEq",conc:[{l:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
+ 1:{line:{amp:{l:"6 mg/3 ml vial",amt:6,ml:3},L:[{l:"Peripheral",doses:[["First dose",6],["Second dose",12]],txt:"Peripheral line can use."},{l:"Central",doses:[["Dose",3]],txt:"If central line: 3 mg."}],unit:"mg"}},
+ 7:{line:{L:[{l:"Peripheral",txt:"Peripheral line: 12.5",warn:"The sheet gives no unit for 12.5, so the app can't work out a dilution. Please check with pharmacy."},{l:"Central",txt:"Central line: 50% (500 mg/ml)"}]}},
+ 5:{line:{u:"g",def:1,amp:{l:"10% 10 ml ampule (1 g)",amt:1,ml:10},L:[{l:"Peripheral",cmin:10,cmax:50,txt:"Peripheral: 10–50 mg/ml"},{l:"Central",cfix:100,txt:"Central line: undiluted (100 mg/ml = 10%)"}],tmin:30,tmax:60}},
  12:{inf:{conc:[1,2,3,4].map(g=>({l:`${g} g in 100 ml NS = ${g*10} mg/ml`,c:g*10})),units:[{u:"g/hr",note:"1 g in 30 minutes = 2 g/hr · asymptomatic hypomagnesemia 1 g/hr"},{u:"mg/min",max:150,note:"Sheet maximum 150 mg/min"}]}},
  3:{fixed:{t:"VT with pulse, initial infusion",l:"150 mg in 50 ml D5W over 10 minutes",w:"50 ml ÷ 10 min × 60 = 300 mL/hr",r:"300 mL/hr"},miss:"Maintenance 1 mg/min: the sheet doesn't give the maintenance bag strength, so this can't be worked out yet."},
  18:{bolus:{conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 100 mg/10 ml = 10 mg/ml",vial:"100 mg/10 ml",vml:10}},
@@ -232,6 +235,7 @@ function summary(d){
     if(u)return `${pu(u.u).kg?W+" kg: ":""}${u.lo}–${u.hi} ${u.u} = ${r1(mlhrU(u.lo,u.u,c))}–${r1(mlhrU(u.hi,u.u,c))} mL/hr`;
     return "mL/hr calculator"}
   if(k.fixed)return "Loading: "+k.fixed.r;
+  if(k.line)return "Peripheral or central line";
   return "";
 }
 function renderTiles(){
@@ -248,8 +252,54 @@ function renderList(){
   list.innerHTML=r.length?r.map(d=>{const w=summary(d);return `<li><button class="drug" data-n="${d.n}" type="button"><span class="num">${d.n}</span><span><span class="nm">${esc(d.name)}</span> <span class="st">${esc(d.st)}</span><div class="key">${esc(d.key)}</div>${w?`<span class="wk">${esc(w)}</span>`:""}</span><span class="chev" aria-hidden="true">›</span></button></li>`}).join(''):`<li class="empty">No medication matches “${esc(s)}”.</li>`;
 }
 function render(){renderTiles();if(view==="list")renderList();if(dlg.open&&cur)open(cur.n,cur.i,true)}
-function calcBlock(d){
-  const k=K[d.n];if(!k)return"";
+function lineBlock(d){
+  const k=K[d.n];if(!k||!k.line)return"";const c=k.line,s=sel["L"+d.n]||(sel["L"+d.n]={li:0,v:String(c.def)});
+  return `<section class="calc"><h3>Dose by line</h3>
+  <p style="margin:0 0 10px">${c.u?"Choose the line and type the total dose.":"Choose the line."}</p>
+  <div class="row" style="margin-bottom:10px"><label for="ll">Line</label><select id="ll" class="sel">${c.L.map((x,j)=>`<option value="${j}"${j===s.li?" selected":""}>${x.l}</option>`).join('')}</select></div>
+  ${c.u?`<div class="row"><label for="ld">Dose</label><input id="ld" type="number" inputmode="decimal" min="0" step="any" value="${esc(s.v)}"><span class="ubox">${c.u}</span></div>`:""}
+  <div class="res" id="lr"></div><div class="out" id="lo" hidden style="color:var(--warnink)"></div><div class="rng" id="lg"></div>
+  <details${c.amp?"":" hidden"}><summary>How this is worked out</summary><p id="lw"></p></details>
+  <p class="cnote">${c.amp?"Worked out by the app from the sheet's limits. Double-check before giving.":"From the RRT medication sheet."}</p></section>`;
+}
+function wireLine(d){
+  const k=K[d.n],ld=dlg.querySelector('#ld');if(!k||!k.line||!dlg.querySelector('#ll'))return;
+  const c=k.line,s=sel["L"+d.n],ll=dlg.querySelector('#ll'),lr=dlg.querySelector('#lr'),lg=dlg.querySelector('#lg'),lw=dlg.querySelector('#lw');
+  ll.addEventListener('change',()=>{s.li=+ll.value;go()});
+  const lo=dlg.querySelector('#lo');
+  const go=()=>{const L=c.L[s.li],row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;lo.hidden=!L.warn;lo.textContent=L.warn||"";
+    if(!ld){// no dose to type: show the sheet's line-specific doses
+      if(L.doses){const cc=c.amp.amt/c.amp.ml;
+        lr.innerHTML=`${L.doses.map(x=>x[1]+" "+c.unit).join(", then ")}<span>${esc(L.txt)}</span>`;
+        lg.innerHTML=L.doses.map(x=>row(x[0],`${x[1]} ${c.unit} = ${r1(x[1]/cc)} ml`)).join('');
+        lw.textContent=`${c.amp.l} = ${r1(cc)} ${c.unit}/ml; ml = dose ÷ ${r1(cc)}.`;
+      }else{lr.innerHTML=`<span style="font-size:20px">${esc(L.txt)}</span>`;lg.innerHTML="";}
+      return}
+    const v=parseFloat(ld.value);s.v=ld.value;
+    if(!(v>0)){lr.innerHTML="";lg.innerHTML="";lw.textContent="";return}
+    const amps=v/c.amp.amt,draw=amps*c.amp.ml;
+    if(L.max!=null){// rate-limited by line (mEq/hr)
+      const ml=v/c.conc,hrs=v/L.max,mx=L.max/c.conc;
+      lr.innerHTML=`${r1(mx)} mL/hr maximum<span>${v} ${c.u} by ${L.l.toLowerCase()} line: run over at least ${hrs>=1?r1(hrs)+" hr":r1(hrs*60)+" min"}</span>`;
+      lg.innerHTML=row("Total volume",`${r1(ml)} ml (${r1(v/20)} × 100 ml bag)`)+row("Draw up",`${r1(draw)} ml = ${r1(amps)} × ${c.amp.l}`)+row(`${L.l} line limit`,`${L.max} ${c.u}/hr`);
+      lw.textContent=`Bag: ${c.bag}. Volume = ${v} ÷ ${c.conc} = ${r1(ml)} ml. Shortest time = ${v} ÷ ${L.max} ${c.u}/hr = ${r1(hrs)} hr. Fastest rate = ${L.max} ÷ ${c.conc} = ${r1(mx)} mL/hr.`;
+    }else{// concentration by line, given over tmin–tmax minutes
+      const mg=v*1000,t=x=>`${r1(x/c.tmax*60)}–${r1(x/c.tmin*60)} mL/hr`;
+      if(L.cfix){const ml=mg/L.cfix;
+        lr.innerHTML=`${t(ml)}<span>${r1(ml)} ml undiluted, over ${c.tmin}–${c.tmax} minutes</span>`;
+        lg.innerHTML=row("Concentration",L.txt)+row("Draw up",`${r1(draw)} ml = ${r1(amps)} × ${c.amp.l}`);
+        lw.textContent=`${v} g = ${r1(mg)} mg; ${r1(mg)} ÷ ${L.cfix} mg/ml = ${r1(ml)} ml. Over ${c.tmax} min: ${r1(ml)} ÷ ${c.tmax} × 60; over ${c.tmin} min: ${r1(ml)} ÷ ${c.tmin} × 60.`;
+      }else{const vmin=mg/L.cmax,vmax=mg/L.cmin;
+        lr.innerHTML=`Dilute to ${r1(vmin)}–${r1(vmax)} ml total<span>Draw up ${r1(draw)} ml (${r1(amps)} × ${c.amp.l}), give over ${c.tmin}–${c.tmax} minutes</span>`;
+        lg.innerHTML=row(`At ${L.cmax} mg/ml (${r1(vmin)} ml)`,t(vmin))+row(`At ${L.cmin} mg/ml (${r1(vmax)} ml)`,t(vmax));
+        lw.textContent=`${L.txt}. ${v} g = ${r1(mg)} mg; ${r1(mg)} ÷ ${L.cmax} = ${r1(vmin)} ml, ${r1(mg)} ÷ ${L.cmin} = ${r1(vmax)} ml. mL/hr = total ml ÷ minutes × 60, over ${c.tmax} to ${c.tmin} minutes.`;
+      }
+    }};
+  if(ld)ld.addEventListener('input',go);go();
+}
+function calcBlock(d){return lineBlock(d)+calcBlock1(d)}
+function calcBlock1(d){
+  const k=K[d.n];if(!k||(!k.inf&&!k.bolus&&!k.fixed))return"";
   if(k.fixed)return `<section class="calc"><h3>${esc(k.fixed.t)}</h3><div class="res">${esc(k.fixed.r)}<span>${esc(k.fixed.l)}</span></div><div class="rng"><div><span>Worked out</span><b>${esc(k.fixed.w)}</b></div></div>${k.miss?`<p class="out" style="color:var(--warnink)">${esc(k.miss)}</p>`:""}</section>`;
   if(k.bolus){const c=k.bolus;
     if(!W)return `<div class="ask">Enter the patient's weight at the top to calculate this drug's dose automatically.</div>`;
@@ -272,7 +322,8 @@ function calcBlock(d){
   <details><summary>How this is worked out</summary><p>Bag strength: ${esc(f.conc[s.ci].l)}.</p><p>mL/hr = ordered rate${pu(u.u).kg?" × weight (kg)":""}${pu(u.u).t==="min"?" × 60":""} ÷ bag strength, with units converted to ${f.base||"mg"}.</p><p id="cw"></p></details>
   <p class="cnote">Worked out by the app from the sheet's dilution. Double-check the pump before starting.</p></section>`;
 }
-function wireCalc(d){
+function wireCalc(d){wireLine(d);wireCalc1(d)}
+function wireCalc1(d){
   const k=K[d.n],cd=dlg.querySelector('#cd');if(!k||!cd)return;
   const cr=dlg.querySelector('#cr'),co=dlg.querySelector('#co'),cw=dlg.querySelector('#cw');
   if(k.bolus){const c=k.bolus;const go=()=>{const v=parseFloat(cd.value);if(!(v>0)){cr.innerHTML="";cw.textContent="";co.hidden=true;return}
