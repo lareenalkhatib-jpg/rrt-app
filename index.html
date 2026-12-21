@@ -112,9 +112,52 @@ footer{margin-top:26px;font-size:13px;color:var(--mute)}
 footer h2{font-size:15px;color:var(--ink);margin:0 0 6px}
 footer ul{list-style:disc;padding-left:18px}
 @media(prefers-reduced-motion:no-preference){.tile,.drug{transition:transform .1s,background .15s}.tile:active{transform:scale(.97)}.drug:active{background:var(--soft)}}
+/* access gate + admin */
+body.locked>header,body.locked>main{display:none}
+#gate{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);background:var(--red)}
+#gate[hidden]{display:none!important}
+.gbox{width:100%;max-width:420px;background:var(--bg);color:var(--ink);border-radius:28px;padding:24px 22px;box-shadow:0 12px 36px rgba(80,0,10,.3)}
+.gbox .gl{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.gbox .gl img{width:56px;height:56px;border-radius:16px}
+.gbox h2{margin:0;font-size:26px;line-height:1.1}
+.gbox p{margin:0 0 12px;font-size:16px}
+.gbox .gm{color:var(--mute);font-size:14px}
+.gbox label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.gbox input{width:100%;height:50px;border-radius:16px;border:2px solid var(--line);background:var(--bg);padding:0 14px;font-size:17px}
+.gbox input:focus{outline:none;border-color:var(--red)}
+.gb{width:100%;min-height:52px;margin-top:14px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.gb.g2{background:transparent;color:var(--red);border:2px solid var(--line)}
+.gb:disabled{opacity:.6}
+.glink{background:none;border:0;color:var(--blue);font-weight:600;font-size:15px;padding:10px 0 0;cursor:pointer;display:block;margin:0 auto}
+.gerr{color:var(--red);font-weight:600;font-size:15px;margin-top:10px;min-height:1px}
+.gok{background:var(--tsoft);color:var(--teal);border-radius:16px;padding:10px 12px;font-weight:600;font-size:15px;margin-top:10px}
+.acct{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.acct button{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:600;cursor:pointer}
+#adm{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer}
+#ad .db h3{margin:18px 0 8px;font-size:18px}
+.urow{background:var(--pane);border-radius:20px;padding:12px 14px;margin-top:10px}
+.urow b{font-size:17px;word-break:break-all}
+.urow .um{font-size:14px;color:var(--mute);margin-top:2px}
+.urow .ub{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.urow .ub button{min-height:42px;padding:0 16px;border-radius:999px;border:0;font-weight:800;cursor:pointer;background:var(--soft);color:var(--red)}
+.urow .ub button.ok{background:var(--teal);color:#fff}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.pill.pending{background:var(--warn);color:var(--warnink)}.pill.approved{background:var(--tsoft);color:var(--teal)}.pill.blocked{background:var(--soft);color:var(--red)}.pill.admin{background:var(--red);color:#fff}
+.vrow{display:flex;justify-content:space-between;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.vrow span:last-child{color:var(--mute);text-align:right;flex:none}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate">
+  <div class="gbox" id="gbox" aria-live="polite">
+    <div class="gl"><img src="icon-192.png" alt="" width="56" height="56"><h2>RRT</h2></div>
+    <p class="gm">Loading…</p>
+  </div>
+</div>
+<dialog id="ad" aria-labelledby="adh">
+  <div class="dh"><div class="dtop"><div><h2 id="adh">Admin</h2><div class="st">Approve who can use RRT and see who opened it</div></div><button class="x" id="adx" type="button" aria-label="Close">×</button></div></div>
+  <div class="db" id="adb"></div>
+</dialog>
 <header>
   <div class="top">
     <button class="hm" id="hm" type="button" aria-label="Home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -160,33 +203,8 @@ footer ul{list-style:disc;padding-left:18px}
 <dialog id="dlg" aria-labelledby="dn"></dialog>
 <dialog id="how" aria-labelledby="hh" style="max-width:440px;height:auto;margin:auto;border-radius:28px;padding:22px"><h2 id="hh" style="margin:0 0 10px;font-size:24px">Install RRT</h2><ol id="steps" style="margin:0 0 16px;padding-left:22px;font-size:17px"></ol><button id="hok" type="button" style="width:100%;min-height:48px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:16px;cursor:pointer">Got it</button></dialog>
 <script>
-{
-const D=[
-{n:1,name:"Adenosine",st:"6 mg/3 ml",t:["arrhythmia"],key:"1st 6 mg, 2nd 12 mg · rapid push",rows:[{prep:"Undiluted",dose:"First dose: 6 mg\nSecond dose: 12 mg",inf:"—",push:"Over 1–2 sec together with 20 ml NS",sp:"If central line: 3 mg.\nPeripheral line can use.\nCardiac monitoring"}]},
-{n:2,name:"Adrenaline",st:"1 mg/1 ml (1:1000)",t:["pressor","arrhythmia"],key:"Infusion 0.01–2 mcg/kg/min · bradycardia 2–10 mcg/min",rows:[{prep:"16 mg in 50 ml D5W",dose:"0.01–2 mcg/kg/min\nBradycardia: epinephrine 2 to 10 mcg/min infusion (AHA protocol)",inf:"0.01–2 mcg/kg/min\nBradycardia: epinephrine 2 to 10 mcg/min infusion",push:"—",sp:"Cardiac monitoring"}]},
-{n:3,name:"Amiodarone",st:"150 mg/3 ml",t:["arrhythmia"],key:"VT with pulse: 150 mg in 50 ml D5W over 10 min",rows:[
- {label:"VT with pulse",prep:"Initial bolus: amiodarone (first dose) 150 mg in 50 ml",dose:"150 mg (if recur will repeat)",inf:"Initial infusion: 150 mg in 50 ml D5W over 10 minutes, followed by maintenance infusion of 1 mg/min IV for first 6 hours",push:"Not applicable",sp:"Compatible with D5W\nCardiac monitoring"}]},
-{n:4,name:"Atropine",st:"0.5 mg/1 ml",t:["arrhythmia"],key:"1 mg bolus · max 3 mg",rows:[{prep:"Undiluted",dose:"1 mg bolus\nMaximum dose: 3 mg (3–5 minutes)",inf:"—",push:"IV push",sp:"Do not administer less than 0.5 mg\nCardiac monitoring"}]},
-{n:5,name:"Calcium gluconate",st:"10%, 10 ml",t:["electrolyte"],key:"Infuse over 30–60 min",rows:[{prep:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)",dose:"Peripheral: 10–50 mg/ml\nCentral line: undiluted (100 mg/ml = 10%)\nCompatible: D5W/NS",inf:"Over 30–60 minutes",push:"—",sp:"Central line preferred, cardiac monitoring"}]},
-{n:6,name:"Diltiazem",st:"25 mg/5 ml",t:["arrhythmia"],key:"Bolus over 2 min · 5–15 mg/hr",rows:[{prep:"25 mg dissolve with diluent provided or 5 ml D5W/NS",dose:"≤ 5 mg/ml",inf:"5–15 mg/hr\nMaximum 15 mg/hr",push:"Undiluted\nBolus dose over 2 minutes",sp:"Continuous cardiac monitoring and BP monitoring\nCompatible with D5W/NS"}]},
-{n:7,name:"Dextrose 50%",st:"50 ml",t:["electrolyte"],key:"3 ml over 1 minute",rows:[{prep:"Undiluted",dose:"50 to 100 mg/ml",inf:"Central line: 50% (500 mg/ml)\nPeripheral line: 12.5",push:"3 ml over 1 minute (ED pharmacy guidelines)",sp:"Cardiac monitoring"}]},
-{n:8,name:"Dopamine",st:"40 mg/ml (5 ml = 200 mg)",t:["pressor"],key:"2–20 mcg/kg/min",rows:[{prep:"200 mg in 50 ml D5W",dose:"2–20 mcg/kg/min",inf:"2–20 mcg/kg/min\nAdult bradycardia (AHA guidelines): 5–20 mcg/kg/min",push:"—",sp:"Cardiac monitoring\nD5W and NS"}]},
-{n:9,name:"Etomidate",st:"2 mg/ml (20 mg/10 ml)",t:["airway"],key:"Push over 30–60 sec",rows:[{prep:"Undiluted",dose:"2 mg/ml",inf:"—",push:"30 to 60 seconds",sp:"Cardiac monitoring\nAny faster may cause hypotension"}]},
-{n:10,name:"Hydrocortisone",st:"100 mg/2 ml",t:["other"],key:"25–200 mg · push ≥ 20–30 sec",rows:[{prep:"2 ml SWFI or NS, D5W",dose:"25–200 mg",inf:"—",push:"At least 20 to 30 sec",sp:""}]},
-{n:11,name:"Furosemide",st:"20 mg/2 ml",t:["other"],key:"Max rate 4 mg/min",rows:[
- {label:"IV push",prep:"Undiluted for IV push",dose:"Undiluted 10 mg/ml",inf:"Maximum concentration for IV infusion: 10 mg/ml\nMaximum rate: 4 mg/minute",push:"Undiluted\n20–40 mg/min",sp:"For continuous infusion based on diuretic response. Maximum rate is 4 mg/minute\nBlood pressure monitoring before administration\nCompatible with NS/D5W"},
- {label:"Infusion",prep:"Infusion: 80 mg in 40 ml NS",dose:"1 mg/ml or 2 mg/ml",inf:"Maximum concentration for IV infusion: 10 mg/ml\nMaximum rate: 4 mg/minute",push:"Undiluted\n20–40 mg/min",sp:"For continuous infusion based on diuretic response. Maximum rate is 4 mg/minute\nBlood pressure monitoring before administration\nCompatible with NS/D5W"}]},
-{n:12,name:"Magnesium sulphate",st:"MgSO4 50% in 5 ml = 2.5 g (in RRT bag)",t:["electrolyte"],key:"1–4 g in 100 ml NS · 1 g in 30 min",rows:[{prep:"Infusion: 1–4 g in 100 ml NS",dose:"1–4 g",inf:"1–4 g in 100 ml NS\n1 g in 30 minutes (emergency pharmacy guidelines)\nIf asymptomatic hypomagnesemia: 1 g/hr (latest pharmacy guidelines)",push:"Maximum ≤ 150 mg/min over 10 to 15 min\nIn preeclampsia and eclampsia: 4 g, ≤ 4 g over 4–5 minutes",sp:"Cardiac monitor\nCompatible with D5W/NS"}]},
-{n:13,name:"Nitroglycerin",st:"50 mg/10 ml",t:["pressor"],key:"5–300 mcg/min",rows:[{prep:"50 mg in 40 ml NS/D5W",dose:"5–300 mcg/minute",inf:"5–300 mcg/minute",push:"NA",sp:"Increase by 10 mcg every 5 to 15 minutes as needed for response, maximum 400 mcg/min"}]},
-{n:14,name:"Noradrenaline",st:"1 mg/1 ml",t:["pressor"],key:"0.01–2 mcg/kg/min",rows:[{prep:"16 mg in 50 ml D5W (total 50 ml)",dose:"0.01–2 mcg/kg/min",inf:"0.01–2 mcg/kg/min",push:"NA",sp:"Cardiac monitor\nD5W/NS"}]},
-{n:15,name:"Potassium chloride",st:"1.5 g/10 ml ampule (20 mEq/10 ml)",t:["electrolyte"],key:"Peripheral max 10 mEq/hr · central 40",rows:[{prep:"20 mEq in 100 ml NS",dose:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",inf:"Peripheral line: up to maximum 10 mEq/hr\nCentral line: up to 40 mEq/hr",push:"NA",sp:"Cardiac monitoring\nCompatible: D5W/NS"}]},
-{n:16,name:"Propranolol",st:"1 mg/1 ampule",t:["arrhythmia"],key:"Push 1 mg/min or slower",rows:[{prep:"Undiluted: IV push\n15 mg in 50 ml NS/D5W",dose:"0.02 mg/ml to 0.1 mg/ml",inf:"0.02 mg/ml to 0.1 mg/ml: 30 minute",push:"Undiluted\n1 mg/minute or slow",sp:"Patient under monitor\nD5W/NS"}]},
-{n:17,name:"Propofol",st:"10 mg/ml (200 mg/20 ml)",t:["airway"],key:"1–200 mg/hr · push 10 sec per 20–40 mg",rows:[{prep:"Neat",dose:"10 mg/ml",inf:"1–200 mg/hr",push:"10 sec for every 20–40 mg",sp:"Under monitoring"}]},
-{n:18,name:"Rocuronium bromide",st:"10 mg/1 ml (100 mg/10 ml)",t:["airway"],key:"0.6–1.2 mg/kg · push 5–15 sec",rows:[{prep:"Undiluted",dose:"0.6–1.2 mg/kg",inf:"NA",push:"5–15 seconds",sp:"Under monitor\nCompatible D5W/NS"}]},
-{n:19,name:"Sodium bicarbonate 8.4%",st:"50 ml",t:["electrolyte"],key:"Undiluted 0.5 mEq/ml",rows:[{prep:"Undiluted",dose:"0.5 mEq/ml",inf:"0.5 mEq/ml",push:"1 mEq/ml",sp:"IV either undiluted or dilute with D5W"}]},
-{n:20,name:"Suxamethonium",st:"50 mg/ml",t:["airway"],key:"0.3–1 mg/kg · rapid push",rows:[{prep:"Undiluted",dose:"0.3–1 mg/kg over 30 seconds",inf:"NA",push:"Rapid IV push",sp:"Compatible D5W/NS"}]}
-];
-const AL={adrenaline:"epinephrine",noradrenaline:"norepinephrine levophed",suxamethonium:"succinylcholine sux",amiodarone:"amio cordarone","sodium bicarbonate 8.4%":"bicarb nahco3","potassium chloride":"kcl","magnesium sulphate":"mgso4 magnesium sulfate","nitroglycerin":"gtn ntg","furosemide":"lasix","rocuronium bromide":"roc","calcium gluconate":"ca"};
+window.startApp=function(DATA){
+const D=DATA.D,AL=DATA.AL,K=DATA.K;
 const CATS=[
  {k:"arrhythmia",l:"Arrhythmia",i:'<path d="M2 24h9l4-10 6 20 5-14 3 4h15" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'},
  {k:"pressor",l:"Infusions & pressors",i:'<rect x="13" y="3" width="18" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M17 13h10M22 27v6M22 37v4" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="22" cy="35" r="1.5" fill="currentColor"/>'},
@@ -201,24 +219,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const $=id=>document.getElementById(id);
 const q=$('q'),list=$('list'),count=$('count'),dlg=$('dlg'),clr=$('clr'),wt=$('wt'),wclr=$('wclr'),home=$('home'),lv=$('lv'),lt=$('lt'),tiles=$('tiles');
 const inCat=(d,k)=>k==="all"||(k==="weight"?!!K[d.n]:d.t.includes(k));
-// Calculators. Concentrations, doses and limits come from the sheet; the app only does the arithmetic.
-// inf.conc: c = amount per ml in the base unit (mg, or mEq). units: rate units the user can type, with sheet ranges.
-const K={
- 2:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min",lo:2,hi:10,note:"Bradycardia (AHA): 2–10 mcg/min"}]}},
- 8:{inf:{conc:[{l:"200 mg (one 5 ml vial) in 50 ml D5W (total 50 ml) = 4 mg/ml",c:4}],units:[{u:"mcg/kg/min",lo:2,hi:20,note:"Adult bradycardia (AHA): 5–20 mcg/kg/min"}]}},
- 14:{inf:{conc:[{l:"16 mg in 50 ml D5W (total 50 ml) = 320 mcg/ml",c:0.32}],units:[{u:"mcg/kg/min",lo:0.01,hi:2},{u:"mcg/min"}]}},
- 13:{inf:{conc:[{l:"50 mg (10 ml vial) + 40 ml NS/D5W = 50 ml total = 1 mg/ml",c:1,chk:"Assumes 50 ml total (vial 10 ml + 40 ml). Please confirm."}],units:[{u:"mcg/min",lo:5,hi:300,max:400,note:"Sheet maximum 400 mcg/min"}]}},
- 17:{inf:{conc:[{l:"Vial 200 mg in 20 ml = 10 mg/ml (given neat)",c:10}],units:[{u:"mg/hr",lo:1,hi:200}]}},
- 11:{inf:{conc:[{l:"80 mg in 40 ml NS = 2 mg/ml",c:2},{l:"1 mg/ml",c:1}],units:[{u:"mg/hr"},{u:"mg/min",max:4,note:"Sheet maximum rate 4 mg/min"}]}},
- 15:{line:{u:"mEq",def:20,amp:{l:"20 mEq/10 ml ampule",amt:20,ml:10},conc:0.2,bag:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",L:[{l:"Peripheral",max:10},{l:"Central",max:40}]},inf:{base:"mEq",conc:[{l:"20 mEq (one 10 ml ampule) in 100 ml NS = 0.2 mEq/ml",c:0.2}],units:[{u:"mEq/hr",max:40,note:"Peripheral line max 10 mEq/hr · central line max 40 mEq/hr"}]}},
- 1:{line:{amp:{l:"6 mg/3 ml vial",amt:6,ml:3},L:[{l:"Peripheral",doses:[["First dose",6],["Second dose",12]],txt:"Peripheral line can use."},{l:"Central",doses:[["Dose",3]],txt:"If central line: 3 mg."}],unit:"mg"}},
- 7:{line:{L:[{l:"Peripheral",txt:"Peripheral line: 12.5",warn:"The sheet gives no unit for 12.5, so the app can't work out a dilution. Please check with pharmacy."},{l:"Central",txt:"Central line: 50% (500 mg/ml)"}]}},
- 5:{line:{u:"g",def:1,amp:{l:"10% 10 ml ampule (1 g)",amt:1,ml:10},L:[{l:"Peripheral",cmin:10,cmax:50,txt:"Peripheral: 10–50 mg/ml"},{l:"Central",cfix:100,txt:"Central line: undiluted (100 mg/ml = 10%)"}],tmin:30,tmax:60}},
- 12:{inf:{conc:[1,2,3,4].map(g=>({l:`${g} g in 100 ml NS = ${g*10} mg/ml`,c:g*10})),units:[{u:"g/hr",note:"1 g in 30 minutes = 2 g/hr · asymptomatic hypomagnesemia 1 g/hr"},{u:"mg/min",max:150,note:"Sheet maximum 150 mg/min"}]}},
- 3:{fixed:{t:"VT with pulse, initial infusion",l:"150 mg in 50 ml D5W over 10 minutes",w:"50 ml ÷ 10 min × 60 = 300 mL/hr",r:"300 mL/hr"},miss:"Maintenance 1 mg/min: the sheet doesn't give the maintenance bag strength, so this can't be worked out yet."},
- 18:{bolus:{conc:10,lo:0.6,hi:1.2,step:0.1,cw:"Undiluted vial, 100 mg/10 ml = 10 mg/ml",vial:"100 mg/10 ml",vml:10}},
- 20:{bolus:{conc:50,lo:0.3,hi:1,step:0.1,cw:"Undiluted vial, 50 mg/ml"}}
-};
+// Calculators (K, from the locked data). Concentrations, doses and limits come from the sheet; the app only does the arithmetic.
 const MU={mcg:0.001,mg:1,g:1000,mEq:1};
 const pu=u=>{const p=u.split('/');return{m:p[0],kg:p.includes('kg'),t:p[p.length-1]}};
 // amount per hour in base unit, then ÷ concentration
@@ -372,7 +373,7 @@ const setW=()=>{const v=parseFloat(wt.value);W=v>0&&v<=300?Math.round(v*10)/10:0
 wt.addEventListener('input',setW);
 wt.addEventListener('keydown',e=>{if(e.key==="Enter")wt.blur()});
 wclr.addEventListener('click',()=>{wt.value="";setW();wt.focus()});
-window.rrtBack=()=>{if($('how').open){$('how').close();return true}if(dlg.open){dlg.close();return true}if(view!=="home"){q.value="";clr.style.display="none";show("home");return true}return false};
+window._rrtAppBack=()=>{if($('how').open){$('how').close();return true}if(dlg.open){dlg.close();return true}if(view!=="home"){q.value="";clr.style.display="none";show("home");return true}return false};
 // install
 const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/RRTApp/.test(navigator.userAgent);
 if(isApp())document.documentElement.classList.add('standalone');
@@ -385,10 +386,195 @@ $('inst').addEventListener('click',async()=>{
   if(bip){try{bip.prompt();await bip.userChoice}catch(e){}bip=null;return}
   location.href='get/';
 });
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
 wclr.style.display=wt.value?"block":"none";
 renderTiles();
 const m=location.hash.match(/^#drug-(\d+)$/);if(m)open(m[1]);
+};
+</script>
+<script>
+// Access control: nobody sees the medication data until the admin approves them.
+// Sign-in is Firebase Authentication (email + password); the data and the approval list live in
+// Firestore, whose security rules (firestore.rules) only send the data to approved accounts.
+{
+const FB={apiKey:"AIzaSyDsb5V6wliOjIzSmDkUXf5cXEV96cb7MEs",projectId:"rrt-app-aae04"};
+const OFFLINE_DAYS=30; // an approved phone keeps working offline this long without checking in
+const DOCS=`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const gate=$('gate'),gbox=$('gbox');
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let S=LS.get('rrt-auth'); // {uid,email,idToken,refreshToken,exp}
+let started=false,me=null;
+
+// ---------- Firebase REST helpers ----------
+const ERR={EMAIL_EXISTS:"That email already has an account. Sign in instead.",EMAIL_NOT_FOUND:"Email or password is wrong.",INVALID_PASSWORD:"Email or password is wrong.",INVALID_LOGIN_CREDENTIALS:"Email or password is wrong.",INVALID_EMAIL:"That email address isn't valid.",USER_DISABLED:"This account has been turned off.",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many tries. Wait a few minutes and try again.",MISSING_PASSWORD:"Enter a password.",WEAK_PASSWORD:"Password must be at least 6 characters."};
+async function idt(path,body){
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/${path}?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.error&&j.error.message||"").split(' ')[0];throw new Error(ERR[m]||ERR[m.split(':')[0]]||"Couldn't sign in ("+(m||r.status)+").")}
+  return j;
+}
+function keep(j){S={uid:j.localId||j.user_id,email:j.email||(S&&S.email),idToken:j.idToken||j.id_token,refreshToken:j.refreshToken||j.refresh_token,exp:Date.now()+((+j.expiresIn||+j.expires_in||3600)-120)*1000};LS.set('rrt-auth',S)}
+async function token(){
+  if(!S)throw new Error('signed out');
+  if(Date.now()<S.exp)return S.idToken;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.refreshToken)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error('session');e.auth=r.status<500;throw e}
+  keep(j);return S.idToken;
+}
+// Firestore values <-> plain JS
+const toV=v=>v===null?{nullValue:null}:v instanceof Date?{timestampValue:v.toISOString()}:typeof v==="boolean"?{booleanValue:v}:Number.isInteger(v)?{integerValue:String(v)}:typeof v==="number"?{doubleValue:v}:{stringValue:String(v)};
+const toF=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,toV(v)]));
+const fromV=v=>"stringValue" in v?v.stringValue:"integerValue" in v?+v.integerValue:"doubleValue" in v?v.doubleValue:"booleanValue" in v?v.booleanValue:"timestampValue" in v?new Date(v.timestampValue):null;
+const fromDoc=d=>{const o={id:d.name.split('/').pop()};for(const[k,v]of Object.entries(d.fields||{}))o[k]=fromV(v);return o};
+async function fs(path,opt={}){
+  const r=await fetch(path.startsWith('http')?path:DOCS+path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+await token()}});
+  if(r.status===404)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error&&j.error.message||('HTTP '+r.status));e.status=r.status;throw e}
+  return j;
+}
+const device=()=>{const u=navigator.userAgent;return /RRTApp/.test(u)?"Android app":/iPhone|iPad/.test(u)?"iPhone":/Android/.test(u)?"Android browser":"Computer"};
+
+// ---------- screens ----------
+const head='<div class="gl"><img src="icon-192.png" alt="" width="56" height="56"><h2>RRT</h2></div>';
+function screen(html){document.body.classList.add('locked');gate.hidden=false;gbox.innerHTML=head+html}
+function signInScreen(mode="in",msg=""){
+  const up=mode==="up";
+  screen(`<p>${up?"Ask for access. The admin has to approve your account before you can see the medications.":"Sign in with the account the admin approved."}</p>
+  <form id="gf" novalidate>
+   ${up?'<label for="gn">Your name</label><input id="gn" autocomplete="name" required>':''}
+   <label for="ge">Email</label><input id="ge" type="email" autocomplete="email" inputmode="email" required>
+   <label for="gp">Password</label><input id="gp" type="password" autocomplete="${up?"new-password":"current-password"}" minlength="6" required>
+   <div class="gerr" id="gerr">${esc(msg)}</div>
+   <button class="gb" id="gsb">${up?"Ask for access":"Sign in"}</button>
+  </form>
+  <button class="gb g2" id="gsw" type="button">${up?"I already have an account":"New here? Ask for access"}</button>
+  ${up?"":'<button class="glink" id="gfp" type="button">Forgot password?</button>'}`);
+  $('gsw').onclick=()=>signInScreen(up?"in":"up");
+  if(!up)$('gfp').onclick=async()=>{const e=$('ge').value.trim();if(!e){$('gerr').textContent="Type your email first, then tap Forgot password.";return}
+    try{await idt('accounts:sendOobCode',{requestType:'PASSWORD_RESET',email:e});$('gerr').outerHTML='<div class="gok">If that email has an account, a reset link is on its way.</div>'}catch(x){$('gerr').textContent=x.message}};
+  $('gf').onsubmit=async ev=>{
+    ev.preventDefault();const b=$('gsb'),er=$('gerr');er.textContent="";
+    const email=$('ge').value.trim(),password=$('gp').value,name=up?$('gn').value.trim():"";
+    if(up&&!name){er.textContent="Enter your name so the admin knows who you are.";return}
+    if(!email||!password){er.textContent="Enter your email and password.";return}
+    b.disabled=true;b.textContent="Please wait…";
+    try{keep(await idt(up?'accounts:signUp':'accounts:signInWithPassword',{email,password,returnSecureToken:true}));if(name)LS.set('rrt-name',name);await check()}
+    catch(x){er.textContent=x.message;b.disabled=false;b.textContent=up?"Ask for access":"Sign in"}
+  };
+}
+function waitScreen(){
+  screen(`<p><b>Waiting for approval.</b></p><p>Your request was sent as <b>${esc(S.email)}</b>. You'll be able to open RRT once the admin approves it.</p>
+  <button class="gb" id="gck" type="button">Check again</button><button class="gb g2" id="gso" type="button">Sign out</button>`);
+  $('gck').onclick=check;$('gso').onclick=signOut;
+}
+function blockedScreen(){
+  screen(`<p><b>No access.</b></p><p>The admin hasn't given <b>${esc(S.email)}</b> access to RRT.</p><button class="gb g2" id="gso" type="button">Sign out</button>`);
+  $('gso').onclick=signOut;
+}
+function offlineScreen(){
+  screen(`<p><b>No connection.</b></p><p>RRT needs internet the first time, and at least once every ${OFFLINE_DAYS} days, to check your access.</p><button class="gb" id="gck" type="button">Try again</button>`);
+  $('gck').onclick=check;
+}
+function signOut(){LS.del('rrt-auth');LS.del('rrt-data');S=null;me=null;if(started)location.reload();else signInScreen()}
+
+// ---------- start the app ----------
+function unlock(data){
+  document.body.classList.remove('locked');gate.hidden=true;
+  if(!started){started=true;window.startApp(data);account()}
+}
+function account(){
+  const f=document.querySelector('footer');let a=$('acct');
+  if(!a){a=document.createElement('div');a.id='acct';a.className='acct';f.appendChild(a)}
+  a.innerHTML=`<span>Signed in as <b>${esc(S&&S.email)}</b></span><button type="button" id="aso">Sign out</button>`;
+  $('aso').onclick=signOut;
+  if(me&&me.role==="admin"&&!$('adm')){
+    const b=document.createElement('button');b.id='adm';b.type='button';b.setAttribute('aria-label','Admin');
+    b.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const t=document.querySelector('.top');t.insertBefore(b,$('inst'));b.onclick=openAdmin;
+  }
+}
+
+async function check(){
+  const cache=LS.get('rrt-data');
+  const cacheOk=cache&&S&&cache.uid===S.uid&&Date.now()-cache.at<OFFLINE_DAYS*864e5;
+  if(!S){signInScreen();return}
+  if(!started)screen('<p class="gm">Checking your access…</p>');
+  try{
+    let u=await fs(`/users/${S.uid}`);
+    if(!u){ // first sign-in: ask for access
+      const name=LS.get('rrt-name')||"";
+      u=await fs(`/users?documentId=${S.uid}`,{method:'POST',body:JSON.stringify({fields:toF({email:S.email,name,status:"pending",requestedAt:new Date()})})});
+    }
+    me=fromDoc(u);if(started)account();
+    if(me.status!=="approved"&&me.role!=="admin"){LS.del('rrt-data');if(started)location.reload();else me.status==="blocked"?blockedScreen():waitScreen();return}
+    const c=await fs('/content/drugs');
+    if(!c)throw new Error('The medication data has not been loaded yet.');
+    const data=JSON.parse(fromDoc(c).json);
+    LS.set('rrt-data',{uid:S.uid,at:Date.now(),data});
+    unlock(data);
+    // record the visit for the admin (best effort)
+    fs(':commit',{method:'POST',body:JSON.stringify({writes:[
+      {update:{name:`projects/${FB.projectId}/databases/(default)/documents/users/${S.uid}`,fields:toF({lastSeen:new Date()})},updateMask:{fieldPaths:["lastSeen"]},updateTransforms:[{fieldPath:"opens",increment:{integerValue:"1"}}]},
+      {update:{name:`projects/${FB.projectId}/databases/(default)/documents/visits/${Date.now()}-${Math.random().toString(36).slice(2,8)}`,fields:toF({uid:S.uid,email:S.email,name:me.name||"",at:new Date(),device:device()})},currentDocument:{exists:false}}
+    ]})}).catch(()=>{});
+  }catch(e){
+    if(e.auth||e.status===401){signOut();return}
+    if(e.status===403){LS.del('rrt-data');if(started)location.reload();else waitScreen();return}
+    if(cacheOk){unlock(cache.data);return} // offline or Firebase unreachable: use this phone's approved copy
+    if(started)return;
+    if(e instanceof TypeError)offlineScreen();else signInScreen("in",e.message);
+  }
+}
+
+// ---------- admin ----------
+const ad=$('ad'),adb=$('adb');
+$('adx').onclick=()=>ad.close();
+const when=d=>d?d.toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"never";
+async function openAdmin(){
+  if(!ad.open)ad.showModal();
+  adb.innerHTML='<p class="gm" style="margin-top:14px">Loading…</p>';
+  try{
+    const [ul,vl]=await Promise.all([
+      fs('/users?pageSize=300'),
+      fs(':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:"visits"}],orderBy:[{field:{fieldPath:"at"},direction:"DESCENDING"}],limit:100}})})
+    ]);
+    const users=((ul&&ul.documents)||[]).map(fromDoc);
+    const rank={pending:0,approved:1,blocked:2};
+    users.sort((a,b)=>(a.role==="admin")-(b.role==="admin")||rank[a.status]-rank[b.status]||(b.requestedAt||0)-(a.requestedAt||0));
+    const visits=(vl||[]).filter(x=>x.document).map(x=>fromDoc(x.document));
+    const pend=users.filter(u=>u.status==="pending").length;
+    const row=u=>`<div class="urow"><b>${esc(u.name||"(no name)")}</b><span class="pill ${u.role==="admin"?"admin":esc(u.status)}">${u.role==="admin"?"admin":esc(u.status)}</span>
+      <div class="um">${esc(u.email)}</div><div class="um">Asked ${when(u.requestedAt)} · last opened ${when(u.lastSeen)} · ${u.opens||0} open${u.opens===1?"":"s"}</div>
+      ${u.role==="admin"?"":`<div class="ub">${u.status!=="approved"?`<button class="ok" data-a="approved" data-u="${esc(u.id)}">Approve</button>`:""}${u.status!=="blocked"?`<button data-a="blocked" data-u="${esc(u.id)}">${u.status==="approved"?"Remove access":"Decline"}</button>`:""}${u.status==="blocked"?`<button data-a="delete" data-u="${esc(u.id)}">Delete</button>`:""}</div>`}</div>`;
+    adb.innerHTML=`<h3>People (${users.length})${pend?` · <span style="color:var(--red)">${pend} waiting</span>`:""}</h3>${users.map(row).join('')||'<p class="gm">No one yet.</p>'}
+      <h3>Recent opens</h3>${visits.map(v=>`<div class="vrow"><span><b>${esc(v.name||v.email)}</b> · ${esc(v.device)}</span><span>${when(v.at)}</span></div>`).join('')||'<p class="gm">No opens yet.</p>'}
+      <p class="cnote">Removing access takes effect the next time their phone is online. A phone that stays offline keeps its copy for up to ${OFFLINE_DAYS} days.</p>`;
+  }catch(e){adb.innerHTML=`<p class="gerr" style="margin-top:14px">${esc(e.message)}</p>`}
+}
+adb.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a,u=b.dataset.u;
+  if(a==="delete"&&!confirm("Delete this account request? They can ask again later."))return;
+  b.disabled=true;
+  try{
+    if(a==="delete")await fs(`/users/${u}`,{method:'DELETE'});
+    else await fs(`/users/${u}?updateMask.fieldPaths=status`,{method:'PATCH',body:JSON.stringify({fields:toF({status:a})})});
+    openAdmin();
+  }catch(x){b.disabled=false;alert(x.message)}
+});
+window.rrtAdminOpen=()=>ad.open;
+
+// Android back button: close admin first, then the app's own back
+window.rrtBack=()=>{if(ad.open){ad.close();return true}return started&&window._rrtAppBack?window._rrtAppBack():false};
+
+// show cached copy immediately if this phone is approved, then re-check in the background
+const c0=LS.get('rrt-data');
+if(S&&c0&&c0.uid===S.uid&&Date.now()-c0.at<OFFLINE_DAYS*864e5)unlock(c0.data);
+check();
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});let rl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl){rl=false;location.reload()}})}}catch(e){}
 }
 </script>
 </body>

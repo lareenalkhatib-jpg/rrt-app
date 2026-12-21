@@ -17,7 +17,8 @@ import android.webkit.WebViewClient;
 /**
  * Opens the live RRT web app so every update on the website reaches the phone
  * without reinstalling. The website's service worker keeps a copy for offline
- * use; if the live site can't be reached, the copy bundled in the APK is shown.
+ * use (with the approved person's data); if the live site can't be reached at
+ * all, the copy bundled in the APK is shown, which only has the sign-in screen.
  */
 public class MainActivity extends Activity {
     private static final String LIVE_HOST = "lareenalkhatib-jpg.github.io";
@@ -68,8 +69,7 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         if (state != null) web.restoreState(state);
-        else if (online()) loadLive();
-        else loadLocal();
+        else loadLive(); // offline, the website's saved copy (service worker) answers
     }
 
     private boolean online() {
@@ -84,7 +84,7 @@ public class MainActivity extends Activity {
 
     private void loadLive() {
         usingLocal = false;
-        handler.postDelayed(fallback, LIVE_TIMEOUT_MS);
+        if (online()) handler.postDelayed(fallback, LIVE_TIMEOUT_MS);
         web.loadUrl(LIVE_URL);
     }
 
